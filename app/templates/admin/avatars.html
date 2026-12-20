@@ -1,0 +1,24 @@
+{% extends "admin/_base.html" %}
+{% block title %}Avatar test page{% endblock %}
+{% block content %}
+<h1>Avatar test page</h1>
+<p class="muted">Every option, expression and pose. Parts live in <code>app/avatar_parts/</code>.</p>
+<h2>Expressions × poses</h2>
+{% for pose in poses %}
+<h3>{{ pose }}</h3>
+<div class="avatar-grid">{% for e in exprs %}<figure>{{ avatar_svg({'hair_style': styles[loop.index0 % 6], 'skin': skins[loop.index0 % 6], 'hair_colour': hair[loop.index0 % 6], 'accessory': accs[loop.index0 % 6], 'outfit': outfits[loop.index0 % 8]}, e, pose) }}<figcaption>{{ e }}</figcaption></figure>{% endfor %}
+<figure>{{ avatar_svg({'hair_style': 'long', 'accessory': 'cap'}, 'smug', pose, 'left') }}<figcaption>mirrored (facing left)</figcaption></figure></div>
+{% endfor %}
+<h2>Hair styles × colours</h2>
+{% for s in styles %}<div class="avatar-grid" style="margin-bottom:8px">{% for c in hair %}<figure>{{ avatar_svg({'hair_style': s, 'hair_colour': c, 'skin': skins[loop.index0], 'outfit': outfits[loop.index0]}, 'happy') }}<figcaption>{{ s }} · {{ c }}</figcaption></figure>{% endfor %}</div>{% endfor %}
+<h2>Skin tones</h2>
+<div class="avatar-grid">{% for s in skins %}<figure>{{ avatar_svg({'skin': s}, 'neutral') }}<figcaption>{{ s }}</figcaption></figure>{% endfor %}</div>
+<h2>Accessories</h2>
+<div class="avatar-grid">{% for a in accs %}<figure>{{ avatar_svg({'accessory': a, 'hair_style': 'short'}, 'happy') }}<figcaption>{{ a }}</figcaption></figure>{% endfor %}</div>
+<h2>Outfits</h2>
+<div class="avatar-grid">{% for o in outfits %}<figure>{{ avatar_svg({'outfit': o}, 'happy', 'pointing') }}<figcaption>{{ o }}</figcaption></figure>{% endfor %}</div>
+<h2>Placeholder (deleted member)</h2>
+<div class="avatar-grid"><figure>{{ avatar_svg(None, placeholder=True) }}<figcaption>placeholder</figcaption></figure></div>
+<h2>Backgrounds</h2>
+<div class="avatar-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">{% for k in BACKGROUNDS %}<figure><div class="panel" style="margin:0;box-shadow:none;border-width:2px">{{ bg_svg(k) }}</div><figcaption>{{ k }}</figcaption></figure>{% endfor %}</div>
+{% endblock %}

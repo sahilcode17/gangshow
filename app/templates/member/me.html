@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your shows</h1>
+{% for m in memberships %}
+<div class="card">
+  <div class="row">
+    <span class="mini-av">{{ avatar_svg(m.avatar, 'happy') }}</span>
+    <div>
+      <h3>{{ m.group.name }}</h3>
+      <div class="small muted">as {{ m.display_name }}</div>
+    </div>
+    <span class="spacer"></span>
+    {% if m.status == 'pending' %}<a class="btn btn-primary" href="/g/{{ m.group_id }}/{{ 'consent' if not m.consent_at else 'character' }}">Finish setup</a>
+    {% else %}<a class="btn btn-primary" href="/g/{{ m.group_id }}">Open</a>{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card">You're not in any group right now.</div>
+{% endfor %}
+<div class="card purple">
+  <h3>Your personal link</h3>
+  <p class="small">This link logs you in. Save it somewhere (WhatsApp "message yourself" works). Don't share it.</p>
+  <div class="secret-link" id="mylink">{{ link }}</div>
+  <p><button class="btn btn-small" data-copy="#mylink">Copy</button></p>
+</div>
+{% endblock %}

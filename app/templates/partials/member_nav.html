@@ -1,0 +1,7 @@
+<nav>
+  <a href="/g/{{ group.id }}">Episodes</a>
+  <a href="/g/{{ group.id }}/today">Tonight</a>
+  <a href="/g/{{ group.id }}/recap">Recap</a>
+  {% if acc and acc.member %}<a href="/g/{{ group.id }}/settings">Me</a>{% endif %}
+  {% if acc and acc.admin %}<a href="/admin/groups/{{ group.id }}">Admin</a>{% endif %}
+</nav>

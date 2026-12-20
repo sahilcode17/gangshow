@@ -1,0 +1,38 @@
+{% extends "admin/_base.html" %}
+{% block title %}Metrics{% endblock %}
+{% block content %}
+<div class="row"><h1>Pilot metrics</h1><span class="spacer"></span>
+<form class="row" method="get"><select name="group"><option value="">All groups</option>{% for g in groups %}<option value="{{ g.id }}" {% if gid == g.id|string %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>
+<select name="days">{% for d in [7,14,21,42,60] %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>last {{ d }} days</option>{% endfor %}</select><button class="btn btn-small" type="submit">Show</button></form>
+<a class="btn btn-small" href="/admin/metrics.csv?days=60">⬇️ CSV</a></div>
+<div class="kpis">
+  <div class="kpi"><div class="small">Answer rate</div><div class="v">{{ (tot.answer_rate*100)|round|int }}%</div></div>
+  <div class="kpi"><div class="small">Read rate</div><div class="v">{{ (tot.read_rate*100)|round|int }}%</div></div>
+  <div class="kpi"><div class="small">Reactions / ep</div><div class="v">{{ tot.reactions_per_ep }}</div></div>
+  <div class="kpi"><div class="small">Comments / ep</div><div class="v">{{ tot.comments_per_ep }}</div></div>
+  <div class="kpi"><div class="small">Shares</div><div class="v">{{ tot.shares }}</div></div>
+  <div class="kpi"><div class="small">Vetoes</div><div class="v">{{ tot.vetoes }}</div></div>
+  <div class="kpi"><div class="small">LLM $ / ep</div><div class="v">{{ tot.cost_per_ep }}</div></div>
+  <div class="kpi"><div class="small">LLM $ total</div><div class="v">{{ tot.cost }}</div></div>
+</div>
+{% if not gid %}
+<h2>Overall, by day</h2>
+<table><tr><th>Date</th><th>Members</th><th>Answer rate</th><th>Read rate</th><th>Episodes</th><th>Reactions/ep</th><th>Comments/ep</th><th>Shares</th><th>Vetoes</th><th>LLM $</th></tr>
+{% for r in overall %}<tr><td>{{ r.date }}</td><td>{{ r.members }}</td><td>{{ (r.answer_rate*100)|round|int }}%</td><td>{{ (r.read_rate*100)|round|int }}%</td><td>{{ r.episodes }}</td><td>{{ r.reactions_per_episode }}</td><td>{{ r.comments_per_episode }}</td><td>{{ r.shares }}</td><td>{{ r.vetoes }}</td><td>{{ r.llm_cost_usd }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+<h2>Per group, by day</h2>
+<table><tr><th>Group</th><th>Date</th><th>Answers</th><th>Episode</th><th>Readers</th><th>Finished</th><th>Avg read</th><th>😂💀🔥😭</th><th>Comments</th><th>Shares</th><th>Vetoes</th><th>Ep $</th><th>Day $</th></tr>
+{% for r in rows %}<tr>
+<td>{{ r.group }}</td><td>{{ r.date }}</td><td>{{ r.answers }}/{{ r.members }} ({{ (r.answer_rate*100)|round|int }}%)</td>
+<td>{% if r.episode_id %}<a href="/admin/episodes/{{ r.episode_id }}">#{{ r.episode_number }}</a> {{ r.episode_status }}{% endif %}</td>
+<td>{{ r.readers }} ({{ (r.read_rate*100)|round|int }}%)</td><td>{{ r.finishers }}</td><td>{{ r.avg_read_seconds }}s</td><td>{{ r.reactions }}</td><td>{{ r.comments }}</td>
+<td>{{ r.shares }}{% if r.shared_panels %}<div class="small muted">{{ r.shared_panels }}</div>{% endif %}</td>
+<td>{{ r.vetoes }}{% if r.veto_reasons %}<div class="small muted">{{ r.veto_reasons }}</div>{% endif %}</td>
+<td>{{ r.episode_llm_cost_usd }}</td><td>{{ r.group_llm_cost_usd_that_day }}</td></tr>{% endfor %}
+</table>
+<h2>Recent vetoes</h2>
+<table><tr><th>When</th><th>Episode</th><th>Panel</th><th>Reason</th><th>Resolution</th></tr>
+{% for v in vetoes %}<tr><td>{{ fmt_ist(v.created_at) }}</td><td><a href="/admin/episodes/{{ v.episode_id }}">{{ v.episode_id }}</a></td><td>{{ v.panel.idx + 1 }}</td><td>{{ v.reason or '—' }}</td><td>{{ v.resolution }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None 🎉</td></tr>{% endfor %}
+</table>
+{% endblock %}

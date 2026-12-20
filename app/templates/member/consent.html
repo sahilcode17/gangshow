@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<h1>Before you're cast…</h1>
+<div class="card">
+  <p><b>Here's the deal, in plain words:</b></p>
+  <ul>
+    <li><b>Episodes are about you.</b> A cartoon version of you will star in a daily comic for <b>{{ group.name }}</b>, written by AI from what everyone answers. It's meant to be a friendly roast, not a takedown.</li>
+    <li><b>What we store:</b> your display name, your character (look, traits, off-limits topics, roast level), your answers and any photos you add, your reactions and comments, and basic usage events (like when you open an episode) so we can learn if this is fun.</li>
+    <li><b>Photos stay private</b> to your group. Location data is stripped. Photos are never sent to the AI; only the caption you write is.</li>
+    <li><b>Your answers are sent to an AI model</b> (Anthropic's Claude) to write the episodes. A human (the person running this pilot) reviews every episode before your group sees it.</li>
+    <li><b>You're in control.</b> You build and edit your own character, choose topics that are off-limits, choose how hard you can be roasted, and can tap "not okay with this" on any panel you're in to take it down immediately.</li>
+    <li><b>Leave anytime</b>, and <b>delete your data anytime</b> from your settings. Deleting removes your answers, photos and character; you'll appear as a blank silhouette in old episodes.</li>
+    <li>Nothing is shared outside the group unless <b>everyone in that panel</b> allowed sharing.</li>
+  </ul>
+</div>
+<form class="card yellow" method="post">
+  {{ csrf_field() }}
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <label class="check"><input type="checkbox" name="agree"> <span>I understand and I'm in.</span></label>
+  <p><button class="btn btn-block" type="submit">Continue to my character →</button></p>
+</form>
+{% endblock %}

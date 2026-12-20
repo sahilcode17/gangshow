@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Season {{ season }} Wrapped · {{ group.name }}{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+{% from "macros.html" import panel with context %}
+<div class="title-card">
+  <div class="ep-num">{{ group.name }}</div>
+  <div class="ep-title">Season {{ season }} {{ 'Wrapped' if finished else 'so far' }}</div>
+  <div class="show">{{ eps|length }} episode{{ 's' if eps|length != 1 }}</div>
+</div>
+<h2>Top {{ top|length }} panels</h2>
+{% for v in top %}
+  <p class="small muted">#{{ loop.index }} · {{ v.reactions }} reactions · from <a href="/g/{{ group.id }}/e/{{ v.ep.id }}">Ep {{ v.ep.number }}: {{ v.ep.title }}</a></p>
+  {{ panel(v) }}
+{% else %}
+<div class="card muted">No reactions yet. Go react to stuff!</div>
+{% endfor %}
+<h2>Everyone's signature gag</h2>
+<div class="card">
+{% for name, g in gag_by_member.items() %}<p><b>{{ name }}</b>: {{ g.description }} <span class="small muted">(×{{ g.times_used }})</span></p>{% else %}<p class="muted">The gags are still being born.</p>{% endfor %}
+</div>
+<div class="card yellow center"><h3>Episodes this season: {{ eps|length }}</h3></div>
+{% endblock %}

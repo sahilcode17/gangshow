@@ -1,0 +1,13 @@
+{% extends "admin/_base.html" %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<h1>Memory · {{ g.name }}</h1>
+<p class="muted">Newest first. Rolling back creates a new version that copies the old one, so nothing is lost.</p>
+{% for v in versions %}
+<details class="card" {% if loop.first %}open{% endif %}>
+  <summary><b>v{{ v.version }}</b> · {{ fmt_ist(v.created_at) }} · {{ v.reason }}</summary>
+  <pre class="json">{{ v.data|tojson(indent=2) }}</pre>
+  {% if not loop.first %}<form method="post" action="/admin/groups/{{ g.id }}/memory/rollback">{{ csrf_field() }}<input type="hidden" name="version" value="{{ v.version }}"><button class="btn btn-small" type="submit" onclick="return confirm('Roll memory back to v{{ v.version }}?')">Roll back to this version</button></form>{% endif %}
+</details>
+{% else %}<div class="card muted">No memory yet. It's created when the first episode is approved.</div>{% endfor %}
+{% endblock %}

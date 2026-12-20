@@ -1,0 +1,8 @@
+{% set pc = counts.get(panel_id, {}) %}
+<div class="reacts" id="reacts-{{ panel_id if panel_id else 'ep' }}">
+  {% for e in REACTION_EMOJI %}
+  <button class="react {% if (panel_id, e) in mine %}on{% endif %}" type="button"
+    {% if acc and acc.member %}hx-post="/g/{{ group.id }}/e/{{ ep.id }}/react" hx-vals='{"emoji": "{{ e }}"{% if panel_id %}, "panel_id": "{{ panel_id }}"{% endif %}}' hx-target="#reacts-{{ panel_id if panel_id else 'ep' }}" hx-swap="outerHTML"{% else %}disabled{% endif %}>
+    {{ e }}{% if pc.get(e) %}<span class="n">{{ pc.get(e) }}</span>{% endif %}</button>
+  {% endfor %}
+</div>

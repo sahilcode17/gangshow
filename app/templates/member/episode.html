@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Ep {{ ep.number }}: {{ ep.title }} · {{ group.name }}{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+{% from "macros.html" import panel, title_card, cliff_card, csrf_field with context %}
+<div id="episode" data-group="{{ group.id }}" data-episode="{{ ep.id }}" {% if acc.member %}data-track="1"{% endif %}>
+{% if ep.status != 'published' %}<div class="flash">Admin preview · status: {{ ep.status }}</div>{% endif %}
+{{ title_card(ep, cast, group) }}
+
+{% for v in views %}
+  {% if v.hidden %}
+    <div class="panel-hidden">This panel was taken down by someone in it. The showrunner is on it.</div>
+  {% else %}
+    {{ panel(v) }}
+    <div class="panel-tools">
+      {% set panel_id = v.id %}
+      {% include "partials/reactions.html" %}
+      <span class="spacer"></span>
+      {% if v.shareable and acc.member %}<button class="btn btn-small" data-share="{{ v.id }}" data-group="{{ group.id }}" title="Share as image">📤</button>{% endif %}
+      {% if acc.member and acc.member.id in v.member_ids %}
+        <button class="btn btn-small" data-veto-toggle="#veto-{{ v.id }}" title="Not okay with this">🚫</button>
+        <form class="veto-form card pink" id="veto-{{ v.id }}" hx-post="/g/{{ group.id }}/p/{{ v.id }}/veto" hx-target="#panel-{{ v.id }}" hx-swap="outerHTML">
+          <b>Not okay with this panel?</b>
+          <p class="small">It disappears for everyone immediately. No drama, no questions asked.</p>
+          <input type="text" name="reason" maxlength="300" placeholder="Why? (optional, only the showrunner sees it)">
+          <p><button class="btn btn-danger btn-small" type="submit">Take it down</button></p>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+{{ cliff_card(ep) }}
+<div id="episode-end"></div>
+
+<div class="card">
+  <h3 style="margin-top:0">How was it?</h3>
+  {% set panel_id = None %}
+  {% include "partials/reactions.html" %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Comments</h3>
+  <div id="comments">{% include "partials/comments.html" %}</div>
+  {% if acc.member %}
+  <form hx-post="/g/{{ group.id }}/e/{{ ep.id }}/comment" hx-target="#comments" hx-swap="innerHTML" hx-on::after-request="if(event.detail.successful) this.reset()">
+    <input type="text" name="text" maxlength="300" placeholder="Say something nice. Or don't." required>
+    <p><button class="btn btn-small" type="submit">Post</button></p>
+  </form>
+  {% endif %}
+</div>
+{% if next_ep %}<p class="center"><a class="btn btn-primary" href="/g/{{ group.id }}/e/{{ next_ep.id }}">Next: {{ next_ep.title }} →</a></p>{% endif %}
+<p class="center"><a href="/g/{{ group.id }}">← All episodes</a></p>
+</div>
+{% endblock %}

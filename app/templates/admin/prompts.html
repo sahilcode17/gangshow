@@ -1,0 +1,15 @@
+{% extends "admin/_base.html" %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<h1>Prompt bank</h1>
+<form class="card row" method="post" action="/admin/prompts">{{ csrf_field() }}
+  <input type="text" name="text" maxlength="200" placeholder="New prompt…" style="flex:1;min-width:240px" required>
+  <input type="text" name="kind" maxlength="30" placeholder="kind" style="width:120px">
+  <button class="btn btn-primary" type="submit">Add</button>
+</form>
+<form method="post" action="/admin/prompts/load">{{ csrf_field() }}<button class="btn btn-small" type="submit">Import new prompts from prompts.yaml</button></form>
+<table style="margin-top:12px"><tr><th>#</th><th>Prompt</th><th>Kind</th><th>Active</th><th></th></tr>
+{% for p in prompts %}<tr {% if not p.active %}style="opacity:.5"{% endif %}><td>{{ p.id }}</td><td>{{ p.text }}</td><td>{{ p.kind }}</td><td>{{ 'yes' if p.active else 'no' }}</td>
+<td><form method="post" action="/admin/prompts/{{ p.id }}/toggle">{{ csrf_field() }}<button class="btn btn-small" type="submit">{{ 'Disable' if p.active else 'Enable' }}</button></form></td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Join {{ group.name }} · GangShow{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<div class="title-card" style="aspect-ratio:auto;min-height:200px">
+  <div class="ep-num">You're invited</div>
+  <div class="ep-title">{{ group.name }}</div>
+  <div class="show">a daily comic starring your gang</div>
+</div>
+{% if closed %}
+<div class="card">This group isn't taking new members right now. Ask your group's admin.</div>
+{% else %}
+<form class="card" method="post">
+  {{ csrf_field() }}
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <label for="display_name">Your name in the show</label>
+  <input id="display_name" name="display_name" type="text" maxlength="40" required value="{{ name }}" placeholder="What your friends call you" autocomplete="nickname">
+  <label class="check"><input type="checkbox" name="age_ok"> <span>I am 18 or older.</span></label>
+  <p><button class="btn btn-primary btn-block" type="submit">Join the cast →</button></p>
+</form>
+{% endif %}
+{% endblock %}

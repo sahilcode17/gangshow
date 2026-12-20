@@ -1,0 +1,5 @@
+{% for c in comments %}
+<div class="comment"><b>{{ c.membership.display_name }}</b>{{ c.text }} <span class="small muted">{{ fmt_ist(c.created_at, '%H:%M') }}</span></div>
+{% else %}
+<p class="small muted">No comments yet.</p>
+{% endfor %}

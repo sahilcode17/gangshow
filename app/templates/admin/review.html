@@ -1,0 +1,26 @@
+{% extends "admin/_base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+{% from "macros.html" import status with context %}
+<h1>Review queue</h1>
+{% if vetoes %}
+<h2>🚫 Open vetoes</h2>
+<table><tr><th>When</th><th>Episode</th><th>Panel</th><th>Reason</th></tr>
+{% for v in vetoes %}<tr><td>{{ fmt_ist(v.created_at) }}</td><td><a href="/admin/episodes/{{ v.episode_id }}#panel-{{ v.panel_id }}">episode {{ v.episode_id }}</a></td><td>{{ v.panel.idx + 1 }}</td><td>{{ v.reason or '—' }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+<h2>Episodes</h2>
+<table>
+  <tr><th>Group</th><th>Date</th><th>Title</th><th>Status</th><th>Safety</th><th>Publishes</th><th>Cost</th></tr>
+  {% for e in eps %}
+  <tr>
+    <td>{{ e.group.name }}</td><td>{{ e.date }}</td>
+    <td><a href="/admin/episodes/{{ e.id }}">{{ e.title or '(untitled)' }}</a></td>
+    <td>{{ status(e.status) }}</td>
+    <td class="small">{% if e.safety %}{{ '✅ pass' if e.safety.passed else '❌ ' ~ (e.safety.violations|length) ~ ' issue(s)' }}{% if e.safety.rewritten %} · rewritten once{% endif %}{% endif %}{% if e.error %}<span style="color:var(--red)">{{ e.error[:120] }}</span>{% endif %}</td>
+    <td class="small">{{ fmt_ist(e.publish_at) }}</td>
+    <td>${{ '%.4f'|format(costs[e.id]) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Nothing waiting. 🎉</td></tr>{% endfor %}
+</table>
+{% endblock %}

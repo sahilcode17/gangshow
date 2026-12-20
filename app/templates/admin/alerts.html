@@ -1,0 +1,9 @@
+{% extends "admin/_base.html" %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<div class="row"><h1>Alerts</h1><span class="spacer"></span><form method="post" action="/admin/alerts/seen">{{ csrf_field() }}<button class="btn btn-small" type="submit">Mark all seen</button></form></div>
+<table><tr><th>When</th><th>Kind</th><th>Message</th><th></th></tr>
+{% for a in items %}<tr {% if not a.seen %}style="font-weight:700"{% endif %}><td class="small">{{ fmt_ist(a.created_at) }}</td><td>{{ a.kind }}</td><td>{{ a.message }}</td><td>{% if a.episode_id %}<a href="/admin/episodes/{{ a.episode_id }}">open</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Quiet. Nice.</td></tr>{% endfor %}
+</table>
+{% endblock %}

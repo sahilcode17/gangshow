@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block wrapclass %}wide{% endblock %}
+{% block nav %}
+<nav>
+  <a href="/admin">Groups</a>
+  <a href="/admin/review">Review{% if counts and counts.queue %} <span class="badge">{{ counts.queue }}</span>{% endif %}{% if counts and counts.vetoes %} <span class="badge" title="open vetoes">🚫{{ counts.vetoes }}</span>{% endif %}</a>
+  <a href="/admin/metrics">Metrics</a>
+  <a href="/admin/prompts">Prompts</a>
+  <a href="/admin/llm">LLM</a>
+  <a href="/admin/alerts">Alerts{% if counts and counts.alerts %} <span class="badge">{{ counts.alerts }}</span>{% endif %}</a>
+  <a href="/admin/avatars">Avatars</a>
+</nav>
+{% endblock %}

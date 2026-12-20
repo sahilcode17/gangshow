@@ -1,0 +1,75 @@
+{% extends "admin/_base.html" %}
+{% block title %}{{ g.name }} · Admin{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field, status with context %}
+<h1>{{ g.name }}</h1>
+{% if request.query_params.get('generating') %}<div class="flash">Generating the episode for {{ request.query_params.get('generating') }} in the background. Refresh in a minute or two.</div>{% endif %}
+{% if g.last_error %}<div class="flash error"><b>Last error</b> ({{ fmt_ist(g.last_error_at) }}): {{ g.last_error }}</div>{% endif %}
+<div class="admin-grid">
+<div>
+  <div class="card yellow">
+    <h3 style="margin-top:0">Invite link</h3>
+    <div class="secret-link" id="invite">{{ invite }}</div>
+    <div class="row" style="margin-top:8px"><button class="btn btn-small" data-copy="#invite">Copy</button>
+    <form method="post" action="/admin/groups/{{ g.id }}/invite">{{ csrf_field() }}<button class="btn btn-small" type="submit" onclick="return confirm('Old invite link will stop working. Continue?')">New link</button></form></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">WhatsApp messages</h3>
+    <label>Morning (latest episode)</label><textarea id="wa-morning" readonly rows="3">{{ wa.morning }}</textarea>
+    <button class="btn btn-small" data-copy="#wa-morning">📋 Copy morning message</button>
+    <label>Evening (tonight's prompt)</label><textarea id="wa-evening" readonly rows="3">{{ wa.evening }}</textarea>
+    <button class="btn btn-small" data-copy="#wa-evening">📋 Copy evening reminder</button>
+  </div>
+  <form class="card" method="post" action="/admin/groups/{{ g.id }}/edit">
+    {{ csrf_field() }}
+    <h3 style="margin-top:0">Settings</h3>
+    <label>Name</label><input type="text" name="name" value="{{ g.name }}">
+    <label>Language</label><select name="language"><option value="english" {% if g.language=='english' %}selected{% endif %}>English</option><option value="hinglish" {% if g.language=='hinglish' %}selected{% endif %}>Hinglish</option></select>
+    <label>Season length (days)</label><input type="number" name="season_length_days" value="{{ g.season_length_days }}" min="7" max="120">
+    <label class="check"><input type="checkbox" name="joining_open" {% if g.joining_open %}checked{% endif %}> Joining open</label>
+    <label class="check"><input type="checkbox" name="paused" {% if g.status=='paused' %}checked{% endif %}> Paused (no nightly generation)</label>
+    <p><button class="btn" type="submit">Save</button></p>
+    <p class="small muted">Season {{ g.season_number }}{% if day %} · day {{ day }}{% endif %} · <a href="/admin/groups/{{ g.id }}/memory">Memory &amp; versions</a> · <a href="/admin/metrics?group={{ g.id }}">Metrics</a> · <a href="/g/{{ g.id }}">View as reader</a></p>
+  </form>
+  <form class="card" method="post" action="/admin/groups/{{ g.id }}/generate">
+    {{ csrf_field() }}
+    <h3 style="margin-top:0">Generate now</h3>
+    <p class="small muted">Runs the full pipeline for the answers of a date (normally yesterday).</p>
+    <label>Answers date</label><input type="date" name="date" value="{{ yday.isoformat() }}">
+    <label>Note to the writer (optional)</label><input type="text" name="note" maxlength="500">
+    <p><button class="btn btn-primary" type="submit">Generate draft</button></p>
+  </form>
+  {% if votes %}
+  <div class="card"><h3 style="margin-top:0">Sunday votes</h3>
+  {% for v, c in votes %}<p class="small"><b>{{ v.vote_date }}</b> ({{ v.status }}):<br>{% for o in v.options %}{{ 'AB'[loop.index0] }}. {{ o }} — {{ c[loop.index0] }}{% if v.winner_idx == loop.index0 %} 🏆{% endif %}<br>{% endfor %}</p>{% endfor %}
+  </div>{% endif %}
+</div>
+<div>
+  <h2 id="members">Members ({{ members|selectattr('status','equalto','active')|list|length }})</h2>
+  <table>
+    <tr><th>Name</th><th>Status</th><th>Character</th><th>Personal link</th><th></th></tr>
+    {% for m in members %}
+    <tr>
+      <td><span class="mini-av" style="display:inline-block;vertical-align:middle">{{ avatar_svg(m.avatar, 'neutral', placeholder=(m.status=='deleted')) }}</span> {{ m.display_name }}</td>
+      <td>{{ m.status }}{% if m.status=='left' and not m.exit_written %}<div class="small muted">exit not yet written</div>{% endif %}</td>
+      <td class="small">{{ (m.traits or [])|join(', ') }}{% if m.custom_trait %}, {{ m.custom_trait }}{% endif %}<br>
+        roast: <b>{{ m.roast_level }}</b> · share: {{ 'yes' if m.share_allowed else 'no' }}<br>
+        off-limits: {{ (m.off_limits or [])|join(', ') or '—' }}{% if m.off_limits_text %} + “{{ m.off_limits_text }}”{% endif %}</td>
+      <td class="small">{% if m.status in ('active','pending') %}<span class="secret-link" id="link-{{ m.id }}">{{ base }}/m/{{ m.user.token }}</span> <button class="btn btn-small" data-copy="#link-{{ m.id }}">Copy</button>{% endif %}</td>
+      <td>{% if m.status in ('active','pending') %}
+        <form method="post" action="/admin/members/{{ m.id }}/regen-link">{{ csrf_field() }}<button class="btn btn-small" type="submit" onclick="return confirm('Their old link stops working. Continue?')">New link</button></form>
+        <form method="post" action="/admin/members/{{ m.id }}/remove" style="margin-top:4px">{{ csrf_field() }}<button class="btn btn-small btn-danger" type="submit" onclick="return confirm('Remove {{ m.display_name }} from the group?')">Remove</button></form>
+      {% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">Nobody yet. Share the invite link.</td></tr>{% endfor %}
+  </table>
+  <h2>Episodes</h2>
+  <table>
+    <tr><th>Date</th><th>#</th><th>Title</th><th>Status</th><th>LLM cost</th></tr>
+    {% for e in eps %}
+    <tr><td>{{ e.date }}</td><td>{{ e.number }}</td><td><a href="/admin/episodes/{{ e.id }}">{{ e.title or '(untitled)' }}</a></td><td>{{ status(e.status) }}</td><td>${{ '%.4f'|format(costs[e.id]) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No episodes yet.</td></tr>{% endfor %}
+  </table>
+</div>
+</div>
+{% endblock %}

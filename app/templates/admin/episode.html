@@ -1,0 +1,95 @@
+{% extends "admin/_base.html" %}
+{% block title %}Review · {{ ep.title }}{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field, panel, status, cliff_card with context %}
+<div class="row"><h1 style="margin:0">{{ ep.group.name }} · {{ ep.date }}</h1> {{ status(ep.status) }}<span class="spacer"></span>
+<span class="small">LLM cost: <b>${{ '%.4f'|format(cost) }}</b> · publishes {{ fmt_ist(ep.publish_at) }}</span></div>
+{% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+{% if ep.error %}<div class="flash error"><b>Generation failed.</b><pre class="json">{{ ep.error }}</pre></div>{% endif %}
+<div class="row" style="margin:12px 0">
+  {% if ep.status in ('draft','needs_review') %}
+  <form method="post" action="/admin/episodes/{{ ep.id }}/approve">{{ csrf_field() }}<button class="btn btn-primary" type="submit">✅ Approve{% if ep.status=='needs_review' %} anyway{% endif %}</button></form>
+  {% endif %}
+  {% if ep.status not in ('published',) %}
+  <form method="post" action="/admin/episodes/{{ ep.id }}/skip">{{ csrf_field() }}<button class="btn" type="submit" onclick="return confirm('Skip today for this group?')">Skip today</button></form>
+  {% endif %}
+  {% if ep.status in ('approved','published') %}
+  <form method="post" action="/admin/episodes/{{ ep.id }}/unpublish">{{ csrf_field() }}<button class="btn" type="submit" onclick="return confirm('Hide this episode from the group and move it back to draft?')">Unpublish</button></form>
+  {% endif %}
+  <a class="btn" href="/g/{{ ep.group_id }}/e/{{ ep.id }}">Open reader view</a>
+</div>
+<div class="admin-grid">
+<div>
+  <form class="card" method="post" action="/admin/episodes/{{ ep.id }}/meta">{{ csrf_field() }}
+    <label>Title</label><input type="text" name="title" value="{{ ep.title }}" maxlength="120">
+    <label>Cliffhanger</label><input type="text" name="cliffhanger" value="{{ ep.cliffhanger }}" maxlength="300">
+    <p><button class="btn btn-small" type="submit">Save title/cliffhanger</button></p>
+  </form>
+  {% for v in views %}
+    <div id="p{{ v.id }}">
+    <div class="row small"><b>Panel {{ v.idx + 1 }}</b> · {{ v.scene }}{% if v.hidden %} · <span style="color:var(--red)">🚫 VETOED (hidden)</span>{% endif %}{% if v.removed %} · <span style="color:var(--red)">REMOVED</span>{% endif %}{% if v.shareable %} · shareable{% endif %}</div>
+    {{ panel(v) }}
+    <form class="card" method="post" action="/admin/panels/{{ v.id }}/edit" style="margin-top:-10px">{{ csrf_field() }}
+      <label class="small">Caption</label><input type="text" name="caption" value="{{ v.data.caption or '' }}" maxlength="120">
+      {% for b in v.data.bubbles %}
+      <div class="edit-bubble"><span class="small" style="min-width:70px">{{ names.get(b.speaker_member_id, 'off-screen') }}</span><input type="text" name="bubble_{{ loop.index0 }}" value="{{ b.text }}" maxlength="90"></div>
+      {% endfor %}
+      <label class="small">SFX</label><input type="text" name="sfx" value="{{ v.data.sfx or '' }}" maxlength="20">
+      <p class="small muted">Empty a bubble to delete it.</p>
+      <button class="btn btn-small" type="submit">Save panel text</button>
+    </form>
+    <div class="row" style="margin:-8px 0 26px">
+      <form method="post" action="/admin/panels/{{ v.id }}/regenerate" class="row">{{ csrf_field() }}<input type="text" name="note" placeholder="note for this panel (optional)" style="width:220px"><button class="btn btn-small" type="submit">♻️ Rewrite panel</button></form>
+      {% if v.hidden or v.removed %}<form method="post" action="/admin/panels/{{ v.id }}/restore">{{ csrf_field() }}<button class="btn btn-small" type="submit">Make visible</button></form>{% endif %}
+      {% if not v.removed %}<form method="post" action="/admin/panels/{{ v.id }}/remove">{{ csrf_field() }}<button class="btn btn-small btn-danger" type="submit">Remove</button></form>{% endif %}
+    </div>
+    </div>
+  {% endfor %}
+  {{ cliff_card(ep) }}
+</div>
+<div>
+  {% if ep.status not in ('approved','published') %}
+  <form class="card" method="post" action="/admin/episodes/{{ ep.id }}/regenerate">{{ csrf_field() }}
+    <h3 style="margin-top:0">Regenerate whole episode</h3>
+    <label>Note to the writers (optional)</label>
+    <textarea name="note" placeholder="e.g. make Arjun's meeting joke land harder; less Kabir">{{ ep.admin_note }}</textarea>
+    <p><button class="btn" type="submit">♻️ Regenerate</button></p>
+  </form>
+  {% endif %}
+  <div class="card {{ 'pink' if ep.safety and not ep.safety.passed }}">
+    <h3 style="margin-top:0">Safety</h3>
+    {% if ep.safety %}
+      <p>{{ '✅ Passed' if ep.safety.passed else '❌ Failed' }}{% if ep.safety.rewritten %} (after one rewrite){% endif %}</p>
+      {% for v in ep.safety.violations %}<p class="small">• Panel {{ v.panel or '—' }} · <b>{{ v.rule }}</b>{% if v.member_id %} · {{ names.get(v.member_id, v.member_id) }}{% endif %}: {{ v.explanation }} <span class="muted">({{ v.source }})</span></p>{% endfor %}
+      {% if ep.safety.attempts and ep.safety.attempts|length > 1 %}<details><summary class="small">First draft's issues</summary>{% for v in ep.safety.attempts[0].violations %}<p class="small">• Panel {{ v.panel }} · {{ v.rule }}: {{ v.explanation }}</p>{% endfor %}</details>{% endif %}
+    {% else %}<p class="muted">Not run.</p>{% endif %}
+  </div>
+  {% if vetoes %}<div class="card pink"><h3 style="margin-top:0">Vetoes</h3>{% for v in vetoes %}<p class="small">Panel {{ v.panel.idx + 1 }} · {{ fmt_ist(v.created_at) }} · {{ v.resolution }}<br>“{{ v.reason or 'no reason' }}”</p>{% endfor %}</div>{% endif %}
+  <div class="card">
+    <h3 style="margin-top:0">Planner beats</h3>
+    {% if ep.plan %}
+      <p><b>{{ ep.plan.title }}</b> — main: {{ names.get(ep.plan.main_member_id, '—') }} · gag: {{ ep.plan.returning_gag or '—' }}</p>
+      <p class="small">{{ ep.plan.main_plot }}</p>
+      <ol class="small">{% for b in ep.plan.beats %}<li>{{ b.what_happens }} <i class="muted">— {{ b.joke }}</i></li>{% endfor %}</ol>
+      <p class="small"><b>Cliffhanger:</b> {{ ep.plan.cliffhanger }}</p>
+      {% if ep.plan.next_week_directions %}<p class="small"><b>Sunday vote options:</b> {{ ep.plan.next_week_directions|join(' / ') }}</p>{% endif %}
+    {% else %}<p class="muted">No plan.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Inputs</h3>
+    {% if ep.inputs %}
+      <p class="small"><b>Prompt:</b> {{ ep.inputs.prompt }}</p>
+      {% for a in ep.inputs.answers %}<p class="small"><b>{{ a.name }}:</b> {{ a.answer }}{% if a.photo %} <a href="/photo/{{ a.answer_id }}" target="_blank">[photo: {{ a.photo.caption }}]</a>{% endif %}</p>{% endfor %}
+      <p class="small muted">Skipped: {{ ep.inputs.skipped|map(attribute='name')|join(', ') or 'nobody' }}{% if ep.inputs.vote_result %} · vote: {{ ep.inputs.vote_result }}{% endif %}</p>
+      <details><summary class="small">Full context JSON</summary><pre class="json">{{ ep.inputs|tojson(indent=1) }}</pre></details>
+    {% else %}<p class="muted">None.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">LLM calls</h3>
+    <table><tr><th>Step</th><th>Try</th><th>OK</th><th>In/Out</th><th>$</th></tr>
+    {% for c in calls %}<tr><td><a href="/admin/llm/{{ c.id }}" target="_blank">{{ c.step }}</a></td><td>{{ c.attempt }}</td><td>{{ '✅' if c.ok else '❌' }}</td><td class="small">{{ c.input_tokens }}/{{ c.output_tokens }}</td><td class="small">{{ '%.4f'|format(c.cost_usd) }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

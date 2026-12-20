@@ -1,0 +1,41 @@
+{# expects: m (membership), error #}
+{% from "macros.html" import csrf_field with context %}
+{{ csrf_field() }}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+{% set av = m.avatar or {} %}
+<div class="builder-preview" id="avatar-preview">{{ avatar_svg(av, 'happy') }}</div>
+<div class="builder" hx-post="/avatar/preview" hx-trigger="change" hx-target="#avatar-preview" hx-swap="innerHTML">
+  <label>Skin tone</label>
+  <div class="swatches">{% for k, v in SKIN_TONES.items() %}<label class="swatch"><input type="radio" name="skin" value="{{ k }}" {% if av.get('skin', 'light') == k %}checked{% endif %}><span style="background:{{ v }}" title="{{ k }}"></span></label>{% endfor %}</div>
+  <label>Hair style</label>
+  <div class="swatches">{% for k in HAIR_STYLES %}<label class="swatch text"><input type="radio" name="hair_style" value="{{ k }}" {% if av.get('hair_style', 'short') == k %}checked{% endif %}><span>{{ k }}</span></label>{% endfor %}</div>
+  <label>Hair colour</label>
+  <div class="swatches">{% for k, v in HAIR_COLOURS.items() %}<label class="swatch"><input type="radio" name="hair_colour" value="{{ k }}" {% if av.get('hair_colour', 'black') == k %}checked{% endif %}><span style="background:{{ v }}" title="{{ k }}"></span></label>{% endfor %}</div>
+  <label>Accessory</label>
+  <div class="swatches">{% for k in ACCESSORIES %}<label class="swatch text"><input type="radio" name="accessory" value="{{ k }}" {% if av.get('accessory', 'none') == k %}checked{% endif %}><span>{{ k }}</span></label>{% endfor %}</div>
+  <label>Outfit colour</label>
+  <div class="swatches">{% for k, v in OUTFIT_COLOURS.items() %}<label class="swatch"><input type="radio" name="outfit" value="{{ k }}" {% if av.get('outfit', 'cobalt') == k %}checked{% endif %}><span style="background:{{ v }}" title="{{ k }}"></span></label>{% endfor %}</div>
+</div>
+
+<h2>Your personality</h2>
+<p class="small muted">Pick exactly 3. The writers lean on these.</p>
+<div class="chips" data-max="3">{% for t in TRAITS %}<label class="chip"><input type="checkbox" name="traits" value="{{ t }}" {% if t in (m.traits or []) %}checked{% endif %}><span>{{ t }}</span></label>{% endfor %}</div>
+<label for="custom_trait">One trait in your own words <span class="muted small">(optional, 40 chars)</span></label>
+<input id="custom_trait" name="custom_trait" type="text" maxlength="40" value="{{ m.custom_trait or '' }}" placeholder="e.g. has opinions about biryani">
+
+<h2>Off-limits</h2>
+<p class="small muted">These will <b>never</b> come up in any panel you're in. Change them anytime.</p>
+<div class="chips danger">{% for k, label in OFF_LIMITS_TOPICS.items() %}<label class="chip"><input type="checkbox" name="off_limits" value="{{ k }}" {% if k in (m.off_limits or []) %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+<label for="off_limits_text">Anything else? <span class="muted small">(100 chars)</span></label>
+<input id="off_limits_text" name="off_limits_text" type="text" maxlength="100" value="{{ m.off_limits_text or '' }}" placeholder="e.g. my height, cricket, my old job">
+
+<h2>Roast level</h2>
+<p class="small muted">In a panel with several people, the gentlest setting wins.</p>
+<div class="roast-opts">
+  {% for k, d in [('gentle', '🧸 Gentle'), ('medium', '🌶️ Medium'), ('savage', '🔥 Savage')] %}
+  <label class="swatch text"><input type="radio" name="roast_level" value="{{ k }}" {% if (m.roast_level or 'gentle') == k %}checked{% endif %}><span>{{ d }}</span></label>
+  {% endfor %}
+</div>
+
+<h2>Sharing</h2>
+<label class="check"><input type="checkbox" name="share_allowed" {% if m.share_allowed %}checked{% endif %}> <span>Allow panels I appear in to be shared outside the group (as an image). Off by default.</span></label>

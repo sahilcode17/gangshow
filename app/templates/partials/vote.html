@@ -1,0 +1,11 @@
+{% from "macros.html" import csrf_field with context %}
+<h3 style="margin-top:0">🗳️ Sunday vote: where should next week go?</h3>
+<form hx-post="/g/{{ group.id }}/vote" hx-target="#vote-card" hx-swap="innerHTML">
+  {% for opt in vote.options %}
+  <button class="vote-opt {% if voted == loop.index0 %}picked{% endif %}" name="option" value="{{ loop.index0 }}" type="submit" {% if not (acc and acc.member) %}disabled{% endif %}>
+    {{ 'ABCD'[loop.index0] }}. {{ opt }}
+    {% if counts %}{% set total = counts|sum %}<div class="bar" style="margin-top:6px"><i style="width:{{ (100 * counts[loop.index0] / (total or 1))|round|int }}%"></i></div><span class="small">{{ counts[loop.index0] }} vote{{ 's' if counts[loop.index0] != 1 }}</span>{% endif %}
+  </button>
+  {% endfor %}
+</form>
+<p class="small muted">{% if voted is not none %}Voted! You can change it until midnight.{% else %}Voting closes at midnight.{% endif %}</p>

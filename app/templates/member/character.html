@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Build your character</h1>
+<p class="muted">This is you in {{ group.name }}. You can change everything later.</p>
+<form method="post" class="card">
+  {% include "partials/character_form.html" %}
+  <p><button class="btn btn-primary btn-block" type="submit">I'm ready for my close-up →</button></p>
+</form>
+{% endblock %}

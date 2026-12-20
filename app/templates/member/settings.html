@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My character · {{ group.name }}{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<h1>Me in {{ group.name }}</h1>
+{% if saved %}<div class="flash">Saved. The writers have been notified. ✍️</div>{% endif %}
+<form method="post" class="card">
+  {% include "partials/character_form.html" %}
+  <p><button class="btn btn-primary btn-block" type="submit">Save</button></p>
+</form>
+<div class="card purple">
+  <h3 style="margin-top:0">Your personal link</h3>
+  <div class="secret-link" id="mylink">{{ link }}</div>
+  <p><button class="btn btn-small" data-copy="#mylink">Copy</button> <a class="btn btn-small" href="/me?stay=1">All my groups</a></p>
+</div>
+<form method="post" action="/g/{{ group.id }}/leave" class="card">
+  {{ csrf_field() }}
+  <h3 style="margin-top:0">Leave {{ group.name }}</h3>
+  <p class="small">Your character gets a gentle send-off ("moved to another city") and won't appear in future episodes.</p>
+  <label class="check"><input type="checkbox" name="confirm"> <span>Yes, I want to leave this group.</span></label>
+  <p><button class="btn" type="submit">Leave group</button></p>
+</form>
+<form method="post" action="/g/{{ group.id }}/delete-my-data" class="card pink">
+  {{ csrf_field() }}
+  <h3 style="margin-top:0">Delete my data</h3>
+  <p class="small">Removes your answers, photos, character, comments and reactions in <b>every</b> group you're in, and everything the show remembers about you. In past episodes you'll appear as a blank silhouette. This can't be undone.</p>
+  <label for="confirm_text">Type DELETE to confirm</label>
+  <input id="confirm_text" name="confirm_text" type="text" autocomplete="off">
+  <p><button class="btn btn-danger" type="submit">Delete everything</button></p>
+</form>
+{% endblock %}

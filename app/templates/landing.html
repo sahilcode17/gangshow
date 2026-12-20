@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title-card" style="aspect-ratio:auto;min-height:260px">
+  <div class="ep-num">A daily comic</div>
+  <div class="ep-title">Starring you &amp; your gang</div>
+  <div class="cast">{% for s in ['short','curly','bun','spiky'] %}{{ avatar_svg({'hair_style': s, 'skin': ['light','tan','wheat','brown'][loop.index0], 'outfit': ['tomato','teal','grape','mango'][loop.index0], 'accessory': ['glasses','none','earrings','cap'][loop.index0]}, ['laughing','smug','happy','shocked'][loop.index0]) }}{% endfor %}</div>
+</div>
+<div class="card">
+  <h2>How it works</h2>
+  <p>Every evening you answer one silly question. Overnight, your day becomes an episode of your group's very own comic. Every morning at 8, it drops.</p>
+  <p class="muted">GangShow is invite-only right now. Open the invite link from your group, or your personal link if you've already joined.</p>
+</div>
+{% endblock %}

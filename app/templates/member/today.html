@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tonight · {{ group.name }}{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+<div class="card yellow">
+  <div class="small">Tonight's prompt · {{ dp.date.strftime('%a %d %b') }}</div>
+  <h2 style="font-family:var(--font-body);font-weight:700;letter-spacing:0">“{{ dp.prompt.text }}”</h2>
+  <div class="small">Open 5:00 PM – 11:30 PM. Skipping is totally fine.</div>
+</div>
+{% if saved %}<div class="flash">Saved! You can edit it until 11:30 PM. 🎬</div>{% endif %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+{% if open_now and acc.member %}
+<form class="card" method="post" action="/g/{{ group.id }}/answer" enctype="multipart/form-data">
+  {{ csrf_field() }}
+  <label for="text">Your answer</label>
+  <textarea id="text" name="text" maxlength="280" data-counter="#count" placeholder="Be specific. Specific is funny.">{{ mine.text if mine else '' }}</textarea>
+  <div class="counter"><span id="count">{{ (mine.text|length) if mine else 0 }}</span>/280</div>
+  <label for="photo">Add a photo <span class="small muted">(optional, only your group sees it)</span></label>
+  {% if mine and mine.photo_key %}
+    <div class="row"><img src="/photo/{{ mine.id }}" alt="your photo" style="width:96px;border:2px solid var(--ink);border-radius:8px">
+    <label class="check small"><input type="checkbox" name="remove_photo"> remove photo</label></div>
+  {% endif %}
+  <input id="photo" name="photo" type="file" accept="image/*">
+  <label for="photo_caption">Photo caption <span class="small muted">(the AI only sees this, never the photo)</span></label>
+  <input id="photo_caption" name="photo_caption" type="text" maxlength="140" value="{{ mine.photo_caption if mine else '' }}" placeholder="e.g. the 'healthy' salad I got">
+  <p><button class="btn btn-primary btn-block" type="submit">{% if mine %}Update my answer{% else %}Send it to the writers' room →{% endif %}</button></p>
+</form>
+{% elif not open_now %}
+<div class="card">{% if now_ist() < opens %}Opens at 5:00 PM. Come back this evening!{% else %}Closed for today. The writers are on it. Episode at 8:00 AM.{% endif %}
+{% if mine %}<p class="small muted">Your answer: “{{ mine.text }}”</p>{% endif %}</div>
+{% endif %}
+<div class="card">
+  <h3 style="margin-top:0">Who's answered</h3>
+  <div class="answered-list">{% for name, done in status %}<span class="{{ 'done' if done }}">{{ '✅' if done else '⏳' }} {{ name }}</span>{% endfor %}</div>
+</div>
+{% endblock %}

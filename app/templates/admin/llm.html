@@ -1,0 +1,9 @@
+{% extends "admin/_base.html" %}
+{% block content %}
+<h1>LLM calls</h1>
+<p>Total spend so far: <b>${{ total }}</b> (estimated from token counts and LLM_COST_* env prices).</p>
+<table><tr><th>When</th><th>Group</th><th>Episode</th><th>Step</th><th>Try</th><th>OK</th><th>Model</th><th>In</th><th>Out</th><th>$</th><th>ms</th><th>Error</th></tr>
+{% for c in calls %}<tr><td class="small">{{ fmt_ist(c.created_at) }}</td><td>{{ c.group_id }}</td><td>{% if c.episode_id %}<a href="/admin/episodes/{{ c.episode_id }}">{{ c.episode_id }}</a>{% endif %}</td>
+<td><a href="/admin/llm/{{ c.id }}" target="_blank">{{ c.step }}</a></td><td>{{ c.attempt }}</td><td>{{ '✅' if c.ok else '❌' }}</td><td class="small">{{ c.model }}</td><td>{{ c.input_tokens }}</td><td>{{ c.output_tokens }}</td><td>{{ '%.4f'|format(c.cost_usd) }}</td><td>{{ c.duration_ms }}</td><td class="small">{{ (c.error or '')[:140] }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

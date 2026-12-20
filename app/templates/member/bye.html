@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card center">
+  {% if deleted %}
+  <h1>Done. Your data is gone.</h1>
+  <p>Your answers, photos and character are deleted. Past panels show a blank silhouette where you were.</p>
+  {% else %}
+  <h1>You've left {{ group.name }}</h1>
+  <p>Your character will get a gentle send-off in the next episode. Thanks for being in the cast. 💛</p>
+  {% endif %}
+</div>
+{% endblock %}

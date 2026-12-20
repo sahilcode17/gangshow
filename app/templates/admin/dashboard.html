@@ -1,0 +1,27 @@
+{% extends "admin/_base.html" %}
+{% block title %}Admin · GangShow{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field, status with context %}
+<div class="row"><h1>Groups</h1><span class="spacer"></span>
+<form method="post" action="/admin/logout">{{ csrf_field() }}<button class="btn btn-small" type="submit">Log out</button></form></div>
+<table>
+  <tr><th>Group</th><th>Status</th><th>Members</th><th>Season day</th><th>Episode for {{ yday.strftime('%d %b') }}</th><th>Last error</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/admin/groups/{{ r.g.id }}">{{ r.g.name }}</a><div class="small muted">{{ r.g.language }}{% if not r.g.joining_open %} · joining closed{% endif %}</div></td>
+    <td>{{ r.g.status }}</td>
+    <td>{{ r.members }}</td>
+    <td>{% if r.day %}S{{ r.g.season_number }} · day {{ r.day }}/{{ r.g.season_length_days }}{% else %}not started{% endif %}</td>
+    <td>{% if r.ep %}<a href="/admin/episodes/{{ r.ep.id }}">{{ status(r.ep.status) }} {{ r.ep.title }}</a>{% else %}<span class="muted">none</span>{% endif %}</td>
+    <td class="small">{% if r.g.last_error %}<span style="color:var(--red)">{{ r.g.last_error[:160] }}</span><br>{{ fmt_ist(r.g.last_error_at) }}{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">No groups yet.</td></tr>{% endfor %}
+</table>
+<form class="card" method="post" action="/admin/groups" style="max-width:520px">
+  {{ csrf_field() }}
+  <h3 style="margin-top:0">New group</h3>
+  <label>Name</label><input type="text" name="name" required maxlength="80" placeholder="e.g. Koramangala Crew">
+  <label>Language</label><select name="language"><option value="english">English</option><option value="hinglish">Hinglish (Roman script)</option></select>
+  <p><button class="btn btn-primary" type="submit">Create group</button></p>
+</form>
+{% endblock %}

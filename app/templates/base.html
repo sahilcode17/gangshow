@@ -1,0 +1,31 @@
+{%- set csrf = csrf_token(request) -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf" content="{{ csrf }}">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#231c2e">
+<title>{% block title %}GangShow{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/gangshow.css?v=3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+<script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+<script src="/static/js/app.js?v=3" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+{% block topbar %}
+<header class="topbar">
+  <a class="logo" href="/">GangShow</a>
+  <span class="spacer"></span>
+  {% block nav %}{% endblock %}
+</header>
+{% endblock %}
+<main class="wrap {% block wrapclass %}{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

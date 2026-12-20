@@ -1,0 +1,34 @@
+{% macro csrf_field() %}<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">{% endmacro %}
+
+{% macro panel(v) -%}
+<div class="panel" id="panel-{{ v.id }}" data-panel-id="{{ v.id }}" data-scene="{{ v.scene }}">
+  {{ v.bg }}
+  {% if v.caption %}<div class="panel-caption">{{ v.caption }}</div>{% endif %}
+  <div class="bubbles">
+    {% for b in v.bubbles %}<div class="bubble align-{{ b.align }}{% if b.tail %} tail-{{ b.tail }}{% endif %} kind-{{ b.kind }}">{% if b.kind == 'offscreen' %}<span class="who">off-screen</span>{% endif %}{{ b.text }}</div>{% endfor %}
+  </div>
+  {% if v.photo %}<figure class="polaroid"><img src="{{ v.photo.url }}" alt="photo from a member" loading="lazy"><figcaption class="pc">{{ v.photo.caption }}</figcaption></figure>{% endif %}
+  {% if v.sfx %}<div class="sfx">{{ v.sfx }}</div>{% endif %}
+  {% for c in v.characters %}<div class="char" style="left:{{ c.left }}%;width:{{ c.width }}%">{{ c.svg }}<span class="nameplate">{{ c.name }}</span></div>{% endfor %}
+  <div class="watermark">made with GangShow</div>
+</div>
+{%- endmacro %}
+
+{% macro title_card(ep, cast, group) -%}
+<div class="title-card">
+  <div class="show">{{ group.name }} · Season {{ ep.season_number }}</div>
+  <div class="ep-num">{% if ep.is_finale %}SEASON FINALE · {% endif %}Episode {{ ep.number }}</div>
+  <div class="ep-title">{{ ep.title }}</div>
+  <div class="cast">{% for m in cast[:6] %}{{ avatar_svg(m.avatar, 'happy', 'standing', 'right' if loop.index is odd else 'left', placeholder=m.deleted) }}{% endfor %}</div>
+</div>
+{%- endmacro %}
+
+{% macro cliff_card(ep) -%}
+<div class="cliff-card">
+  <div class="tbc">{% if ep.is_finale %}Season finale!{% else %}To be continued…{% endif %}</div>
+  <p>{{ ep.cliffhanger }}</p>
+  <div class="small">{% if ep.is_finale %}See you next season.{% else %}Next episode: tomorrow, 8:00 AM.{% endif %}</div>
+</div>
+{%- endmacro %}
+
+{% macro status(s) %}<span class="status status-{{ s }}">{{ s.replace('_', ' ') }}</span>{% endmacro %}

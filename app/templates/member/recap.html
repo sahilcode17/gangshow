@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Previously on {{ group.name }}{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+<div class="title-card" style="aspect-ratio:auto;min-height:180px">
+  <div class="ep-num">Season {{ group.season_number }}</div>
+  <div class="ep-title">Previously on…</div>
+  <div class="show">{{ group.name }}</div>
+</div>
+{% if arc and arc.premise %}<div class="card purple"><b>This season:</b> {{ arc.premise }}{% if arc.stage %}<br><span class="small">Where we are: {{ arc.stage }}</span>{% endif %}</div>{% endif %}
+{% for e in items|reverse %}
+<div class="card">
+  <div class="row"><span class="status">Ep {{ e.number }}</span><a href="/g/{{ group.id }}/e/{{ e.episode_id }}"><b>{{ e.title }}</b></a></div>
+  <p style="margin-bottom:0">{{ e.summary }}</p>
+</div>
+{% else %}
+<div class="card muted">The recap fills up as episodes come out.</div>
+{% endfor %}
+{% if gags %}
+<h2>Running gags</h2>
+<div class="card"><ul style="margin:0;padding-left:20px">{% for g in gags %}<li>{{ g.description }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% endblock %}

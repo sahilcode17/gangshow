@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} · GangShow{% endblock %}
+{% block nav %}{% include "partials/member_nav.html" %}{% endblock %}
+{% block content %}
+{% from "macros.html" import csrf_field with context %}
+{% if welcome %}
+<div class="card yellow">
+  <h2>You're in the cast! 🎬</h2>
+  <p><b>Save your personal link.</b> It's how you get back in on any phone. (WhatsApp "message yourself" is a good place.)</p>
+  <div class="secret-link" id="mylink">{{ link }}</div>
+  <p><button class="btn btn-small" data-copy="#mylink">Copy my link</button></p>
+  <p class="small">Every evening from 5 PM, answer tonight's prompt. Your episode drops at 8 AM.</p>
+</div>
+{% endif %}
+
+<div class="card {% if open_now and not mine %}pink{% endif %}">
+  <div class="row"><h3 style="margin:0">Tonight's prompt</h3><span class="spacer"></span>{% if season_day %}<span class="small muted">Season {{ group.season_number }} · day {{ season_day }}</span>{% endif %}</div>
+  {% if open_now %}
+    <p style="font-size:1.25rem;font-weight:700">“{{ dp.prompt.text }}”</p>
+    <a class="btn {% if not mine %}btn-primary{% endif %}" href="/g/{{ group.id }}/today">{% if mine %}Edit my answer{% else %}Answer now →{% endif %}</a>
+  {% else %}
+    <p>{% if now_ist() < opens %}Tonight's prompt drops at <b>5:00 PM</b>.{% else %}Answers are closed for today. Your episode is being cooked. 🍳 Drops at <b>8:00 AM</b>.{% endif %}</p>
+  {% endif %}
+  <div class="answered-list" style="margin-top:10px">{% for name, done in status %}<span class="{{ 'done' if done }}">{{ '✅' if done else '⏳' }} {{ name }}</span>{% endfor %}</div>
+</div>
+
+{% if vote %}
+<div class="card purple" id="vote-card">
+  {% include "partials/vote.html" %}
+</div>
+{% endif %}
+
+<h2>Episodes</h2>
+{% for ep in episodes %}
+<a class="card ep-tile" href="/g/{{ group.id }}/e/{{ ep.id }}">
+  <span class="num">{{ ep.number }}</span>
+  <span><span class="t">{{ ep.title }}</span><br><span class="small muted">{{ ep.date.strftime('%a %d %b') }}{% if ep.is_finale %} · season finale{% endif %}</span></span>
+</a>
+{% else %}
+<div class="card muted">No episodes yet. Answer tonight's prompt and the first one drops tomorrow at 8 AM.</div>
+{% endfor %}
+{% if episodes %}<p class="center"><a href="/g/{{ group.id }}/recap">Previously on {{ group.name }}…</a> · <a href="/g/{{ group.id }}/wrapped/{{ group.season_number }}">Season {{ group.season_number }} so far</a></p>{% endif %}
+{% endblock %}
