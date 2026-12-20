@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#e6e9ef"/>
+<rect x="0" y="0" width="400" height="60" fill="#cfd5df"/><rect x="0" y="54" width="400" height="10" fill="#8e5bd6"/>
+<rect x="20" y="90" width="80" height="110" rx="12" fill="#2a2f45"/><rect x="28" y="98" width="64" height="94" rx="8" fill="#5b7fa8"/><path d="M32 120 L80 104" stroke="#8fb3d9" stroke-width="5"/><rect x="160" y="90" width="80" height="110" rx="12" fill="#2a2f45"/><rect x="168" y="98" width="64" height="94" rx="8" fill="#5b7fa8"/><path d="M172 120 L220 104" stroke="#8fb3d9" stroke-width="5"/><rect x="300" y="90" width="80" height="110" rx="12" fill="#2a2f45"/><rect x="308" y="98" width="64" height="94" rx="8" fill="#5b7fa8"/><path d="M312 120 L360 104" stroke="#8fb3d9" stroke-width="5"/>
+<line x1="130" y1="64" x2="130" y2="150" stroke="#9aa1b1" stroke-width="3"/><path d="M122 150 a8 8 0 1 0 16 0" stroke="#9aa1b1" stroke-width="4" fill="none"/><line x1="270" y1="64" x2="270" y2="150" stroke="#9aa1b1" stroke-width="3"/><path d="M262 150 a8 8 0 1 0 16 0" stroke="#9aa1b1" stroke-width="4" fill="none"/>
+<rect x="0" y="230" width="400" height="20" fill="#8e5bd6" opacity=".25"/>
+<text x="200" y="245" text-anchor="middle" font-family="Bangers, Impact" font-size="15" fill="#5b3fa6" letter-spacing="2">NEXT STATION: MG ROAD</text>
+<rect x="0" y="340" width="400" height="160" fill="#b5bcc8"/><path d="M0 340 H400" stroke="#9aa1b1" stroke-width="6"/>
+<rect x="0" y="290" width="70" height="50" rx="6" fill="#3e6fd8" opacity=".6"/><rect x="330" y="290" width="70" height="50" rx="6" fill="#3e6fd8" opacity=".6"/>
+</svg>

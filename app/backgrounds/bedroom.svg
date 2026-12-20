@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#d7d0f0"/>
+<rect y="0" width="400" height="330" fill="#c9c0ea"/>
+<rect x="40" y="50" width="130" height="140" rx="4" fill="#f6f1ff"/><rect x="46" y="56" width="118" height="128" fill="#2c3570"/><path d="M105.0 56 V184 M46 120.0 H164" stroke="#f6f1ff" stroke-width="5"/><circle cx="130" cy="95" r="14" fill="#f8f1c8"/><circle cx="70" cy="120" r="2" fill="#fff"/><circle cx="96" cy="80" r="2" fill="#fff"/><circle cx="150" cy="150" r="2" fill="#fff"/>
+<rect x="230" y="60" width="120" height="80" rx="4" fill="#fff"/><rect x="238" y="68" width="104" height="64" fill="#ef6fa6" opacity=".6"/><text x="290" y="110" text-anchor="middle" font-family="Bangers, Impact" font-size="22" fill="#fff">CHILL</text>
+<rect x="0" y="330" width="400" height="170" fill="#a693c9"/>
+<rect x="20" y="270" width="360" height="90" rx="14" fill="#f6f1ff"/><rect x="20" y="300" width="360" height="70" rx="10" fill="#7d5bd0"/>
+<rect x="40" y="262" width="80" height="34" rx="14" fill="#fff"/><rect x="290" y="250" width="20" height="50" rx="3" fill="#ffd84a"/><path d="M286 250 h28 l-6 -20 h-16z" fill="#f3a712"/>
+<path d="M60 380 q40 -10 80 0 q40 10 80 0" stroke="#8f7bbd" stroke-width="6" fill="none"/>
+</svg>

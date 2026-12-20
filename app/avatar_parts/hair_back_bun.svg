@@ -1,0 +1,2 @@
+<circle cx="100" cy="30" r="23" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M88 24 q8 -8 18 -4" stroke="#fff" opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>

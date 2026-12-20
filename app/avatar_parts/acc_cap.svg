@@ -1,0 +1,5 @@
+<path d="M40 90 C40 44 68 28 100 28 C132 28 160 44 160 90 Z" fill="{{accent}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M106 90 L178 88 Q190 94 178 102 L106 100 Z" fill="{{accent_shade}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="100" cy="30" r="5" fill="{{accent_shade}}" stroke="{{ol}}" stroke-width="3"/>
+<path d="M86 60 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0" fill="#fff" opacity=".85"/>
+<path d="M100 50 l3.5 7 l7.5 1 l-5.5 5 l1.5 7.5 l-7 -3.7 l-7 3.7 l1.5 -7.5 l-5.5 -5 l7.5 -1z" fill="{{ol}}"/>

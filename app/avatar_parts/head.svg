@@ -1,0 +1,6 @@
+<circle cx="44" cy="108" r="12" fill="{{skin}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="156" cy="108" r="12" fill="{{skin}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="46" cy="108" r="5" fill="{{skin_shade}}"/>
+<circle cx="154" cy="108" r="5" fill="{{skin_shade}}"/>
+<ellipse cx="100" cy="100" rx="58" ry="56" fill="{{skin}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M60 128 Q70 150 96 154" stroke="{{skin_shade}}" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>

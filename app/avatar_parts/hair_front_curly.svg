@@ -1,0 +1,9 @@
+<circle cx="48" cy="82" r="16" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="58" cy="58" r="18" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="78" cy="42" r="19" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="100" cy="36" r="20" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="122" cy="42" r="19" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="142" cy="58" r="18" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="152" cy="82" r="16" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M46 88 Q58 52 100 46 Q142 52 154 88 Q130 72 100 74 Q70 72 46 88 Z" fill="{{hair}}"/>
+<path d="M72 40 q6 -6 12 -2 M110 34 q6 -4 12 0" stroke="#fff" opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>

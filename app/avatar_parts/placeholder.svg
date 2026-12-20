@@ -1,0 +1,7 @@
+<g fill="#c9c4d6" stroke="#8f88a3" stroke-width="4" stroke-dasharray="8 6">
+<rect x="76" y="236" width="20" height="62" rx="6"/>
+<rect x="104" y="236" width="20" height="62" rx="6"/>
+<path d="M64 176 C64 158 80 150 100 150 C120 150 136 158 136 176 L140 246 C140 252 136 255 130 255 L70 255 C64 255 60 252 60 246 Z"/>
+<ellipse cx="100" cy="100" rx="58" ry="56"/>
+</g>
+<text x="100" y="124" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="64" fill="#8f88a3">?</text>

@@ -1,0 +1,6 @@
+<g fill="#fff" fill-opacity=".25" stroke="{{ol}}" stroke-width="4">
+<circle cx="80" cy="106" r="15"/>
+<circle cx="120" cy="106" r="15"/>
+</g>
+<path d="M95 104 Q100 99 105 104 M65 103 L45 99 M135 103 L155 99" stroke="{{ol}}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M72 98 l6 -4 M112 98 l6 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>

@@ -1,0 +1,4 @@
+<circle cx="80" cy="105" r="12" fill="#fff" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round" stroke-width="3.5"/>
+<circle cx="120" cy="105" r="12" fill="#fff" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round" stroke-width="3.5"/>
+<circle cx="80" cy="106" r="3.5" fill="{{ol}}"/>
+<circle cx="120" cy="106" r="3.5" fill="{{ol}}"/>

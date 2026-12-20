@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#f4e2cc"/>
+<rect y="0" width="400" height="200" fill="#e9cfae"/>
+<path d="M0 30 Q40 50 80 30 Q120 50 160 30 Q200 50 240 30 Q280 50 320 30 Q360 50 400 30 V0 H0Z" fill="#c0392b" opacity=".85"/>
+<path d="M0 30 Q40 50 80 30 Q120 50 160 30 Q200 50 240 30 Q280 50 320 30 Q360 50 400 30" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="14 10"/>
+<rect x="40" y="80" width="140" height="100" rx="8" fill="#3b2f2f"/><text x="110" y="112" text-anchor="middle" font-family="Bangers, Impact" font-size="24" fill="#fff">MENU</text>
+<rect x="60" y="124" width="70" height="5" fill="#d9c7b0"/><rect x="60" y="138" width="90" height="5" fill="#d9c7b0"/><rect x="60" y="152" width="56" height="5" fill="#d9c7b0"/>
+<rect x="230" y="70" width="140" height="130" rx="4" fill="#8a5a3c"/><rect x="236" y="76" width="128" height="118" fill="#bde3ef"/><path d="M300.0 76 V194 M236 135.0 H364" stroke="#8a5a3c" stroke-width="5"/>
+<circle cx="80" cy="230" r="10" fill="#ffd66b"/><path d="M80 200 V220" stroke="#3b2f2f" stroke-width="3"/>
+<circle cx="320" cy="230" r="10" fill="#ffd66b"/><path d="M320 200 V220" stroke="#3b2f2f" stroke-width="3"/>
+<rect x="0" y="350" width="400" height="150" fill="#a4714f"/>
+<path d="M0 380 H400 M0 420 H400 M0 460 H400" stroke="#8d5f41" stroke-width="3"/>
+<rect x="0" y="300" width="400" height="56" fill="#7b4f36"/><rect x="0" y="294" width="400" height="10" fill="#93613f"/>
+<rect x="70" y="262" width="26" height="32" rx="4" fill="#fff"/><path d="M96 270 q10 0 10 10 q0 8 -10 8" stroke="#fff" stroke-width="4" fill="none"/><path d="M76 256 q4 -8 0 -14 M86 256 q4 -8 0 -14" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+<path d="M290 294 L300 262 L336 262 L346 294Z" fill="#f2d649"/><circle cx="318" cy="258" r="9" fill="#e4572e"/>
+</svg>

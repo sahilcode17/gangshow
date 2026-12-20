@@ -1,0 +1,4 @@
+<circle cx="44" cy="96" r="20" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="156" cy="96" r="20" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="40" cy="120" r="15" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="160" cy="120" r="15" fill="{{hair}}" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round"/>

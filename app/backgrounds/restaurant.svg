@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#6e2f3a"/>
+<pattern id="wp" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#7a3542"/><circle cx="20" cy="20" r="4" fill="#8f4553"/></pattern>
+<rect width="400" height="320" fill="url(#wp)"/>
+<path d="M60 0 V70 M200 0 V60 M340 0 V70" stroke="#2b1a1f" stroke-width="3"/>
+<path d="M40 70 h40 l-8 24 h-24z M180 60 h40 l-8 24 h-24z M320 70 h40 l-8 24 h-24z" fill="#f3a712"/>
+<circle cx="60" cy="100" r="18" fill="#ffd66b" opacity=".35"/><circle cx="200" cy="90" r="18" fill="#ffd66b" opacity=".35"/><circle cx="340" cy="100" r="18" fill="#ffd66b" opacity=".35"/>
+<rect x="120" y="140" width="160" height="110" rx="6" fill="#d9b26a"/><rect x="130" y="150" width="140" height="90" fill="#3b6a4f"/><path d="M150 220 q50 -60 100 0" fill="#6fa86d"/>
+<rect x="0" y="320" width="400" height="180" fill="#4a2027"/>
+<rect x="20" y="300" width="360" height="40" fill="#f6f1ea"/><path d="M20 340 L40 370 H360 L380 340" fill="#e7ddd0"/>
+<circle cx="110" cy="300" r="22" fill="#fff"/><circle cx="110" cy="300" r="14" fill="#f3a712"/><circle cx="290" cy="300" r="22" fill="#fff"/><circle cx="290" cy="300" r="14" fill="#e4572e"/>
+<rect x="196" y="262" width="8" height="36" fill="#bfe3f2" opacity=".8"/><path d="M190 262 h20 l-4 -20 h-12z" fill="#bfe3f2" opacity=".8"/>
+</svg>

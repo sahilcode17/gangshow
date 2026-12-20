@@ -1,0 +1,2 @@
+<rect x="85" y="127" width="30" height="12" rx="3" fill="#fff" stroke="{{ol}}" stroke-width="4.5" stroke-linejoin="round" stroke-width="3.5"/>
+<path d="M95 127 V139 M105 127 V139 M85 133 H115" stroke="{{ol}}" stroke-width="2"/>
