@@ -1,0 +1,63 @@
+# GangShow prompt bank. One prompt per group per day, picked at random
+# (no repeats within 45 days). Edit here, then `make seed` or use the admin panel.
+prompts:
+  - {kind: rant, text: "What annoyed you most today?"}
+  - {kind: food, text: "What did you eat today that you regret?"}
+  - {kind: movie, text: "Describe your day as a movie title."}
+  - {kind: overheard, text: "What did you overhear today?"}
+  - {kind: judge, text: "Who did you secretly judge today? (No names, just the crime.)"}
+  - {kind: rating, text: "Rate your energy 1 to 10 and why."}
+  - {kind: rant, text: "What's one thing that went wrong today that was 100% not your fault?"}
+  - {kind: win, text: "What's your tiny, useless win of the day?"}
+  - {kind: food, text: "Describe your lunch like a food critic who's had a long day."}
+  - {kind: commute, text: "What happened on your commute today?"}
+  - {kind: confession, text: "What did you pretend to understand today?"}
+  - {kind: movie, text: "If today had a background song, what was it?"}
+  - {kind: rating, text: "Rate today's chai/coffee out of 10. Explain like it's a review."}
+  - {kind: plan, text: "What did you plan to do today vs. what you actually did?"}
+  - {kind: overheard, text: "What's the weirdest thing you saw outside today?"}
+  - {kind: confession, text: "What did you procrastinate on today, and how creatively?"}
+  - {kind: rant, text: "Which app or website betrayed you today?"}
+  - {kind: win, text: "What made you laugh out loud today?"}
+  - {kind: movie, text: "Describe your day as a news headline."}
+  - {kind: food, text: "What did you order (or almost order) today?"}
+  - {kind: rating, text: "Rate your sleep last night like a hotel review."}
+  - {kind: confession, text: "What's a lie you told today? (A small, harmless one.)"}
+  - {kind: plan, text: "What's your plan for the weekend, and how will it fail?"}
+  - {kind: overheard, text: "Best thing you heard someone say today?"}
+  - {kind: rant, text: "What took way longer than it should have today?"}
+  - {kind: win, text: "What's something you did today that you're weirdly proud of?"}
+  - {kind: movie, text: "If your day was a cricket match, what was the scorecard?"}
+  - {kind: confession, text: "What did you google today that you'd rather not explain?"}
+  - {kind: food, text: "Snack of the day. Defend your choice."}
+  - {kind: commute, text: "Describe today's traffic/auto/metro experience in 3 words."}
+  - {kind: rating, text: "How many tabs are open in your brain right now, and what's in them?"}
+  - {kind: plan, text: "What's on your to-do list that has been there for way too long?"}
+  - {kind: overheard, text: "What's the most dramatic thing that happened in any WhatsApp group today?"}
+  - {kind: rant, text: "What tiny thing ruined your mood today?"}
+  - {kind: win, text: "Who was the MVP of your day (person, pet, object, snack)?"}
+  - {kind: movie, text: "If your day had a plot twist, what was it?"}
+  - {kind: confession, text: "What did you say 'yes' to today that you should have said 'no' to?"}
+  - {kind: food, text: "If you could eat one thing right now, what would it be?"}
+  - {kind: rating, text: "Rate today's productivity: potato, human, or machine? Why?"}
+  - {kind: plan, text: "What are you avoiding doing tomorrow?"}
+  - {kind: overheard, text: "Who was the main character in public today?"}
+  - {kind: rant, text: "What made you go 'why is it like this' today?"}
+  - {kind: win, text: "What's a small thing that went right today?"}
+  - {kind: movie, text: "Describe your day as a Bollywood scene."}
+  - {kind: confession, text: "What did you buy (or add to cart) today that you didn't need?"}
+  - {kind: food, text: "What was the best and worst bite of your day?"}
+  - {kind: commute, text: "What did you notice on your way somewhere today?"}
+  - {kind: rating, text: "How many times did you check your phone for no reason today? Estimate dramatically."}
+  - {kind: plan, text: "What's tomorrow's main quest?"}
+  - {kind: overheard, text: "What's the funniest message you got today? (Paraphrase it.)"}
+  - {kind: rant, text: "What's your villain origin story from today?"}
+  - {kind: win, text: "What did you finally get done today?"}
+  - {kind: movie, text: "Describe your day as a nature documentary narrator would."}
+  - {kind: confession, text: "What's something you did today purely out of laziness?"}
+  - {kind: food, text: "What's in your fridge right now that's scaring you?"}
+  - {kind: rating, text: "Rate the weather today and how it affected your plans."}
+  - {kind: plan, text: "If you had a free hour right now, what would you do?"}
+  - {kind: overheard, text: "What's a conversation you had today that went sideways?"}
+  - {kind: rant, text: "Which notification annoyed you the most today?"}
+  - {kind: win, text: "What's one thing you're looking forward to this week?"}
