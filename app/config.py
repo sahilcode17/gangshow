@@ -61,7 +61,7 @@ class Settings:
         # LLM
         self.llm_mode: str = e("LLM_MODE", "anthropic")  # anthropic | groq | fake
         groq = self.llm_mode == "groq"
-        self.llm_model: str = e("LLM_MODEL") or ("llama-3.3-70b-versatile" if groq else "claude-sonnet-5-5")
+        self.llm_model: str = e("LLM_MODEL") or ("openai/gpt-oss-120b" if groq else "claude-sonnet-5-5")
         self.llm_effort: str = e("LLM_EFFORT", "medium")
         self.llm_max_tokens: int = int(e("LLM_MAX_TOKENS", "16000"))
         self.llm_fallbacks: bool = _bool("LLM_FALLBACKS", True)
@@ -71,6 +71,7 @@ class Settings:
         self.groq_api_key: str = e("GROQ_API_KEY", "")
         self.groq_base_url: str = e("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
         self.groq_max_tokens: int = int(e("GROQ_MAX_TOKENS", "8192"))
+        self.groq_reasoning_effort: str = e("GROQ_REASONING_EFFORT", "medium")  # gpt-oss models only
 
         # Storage
         self.storage_backend: str = e("STORAGE_BACKEND", "local")  # local | s3

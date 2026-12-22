@@ -125,7 +125,7 @@ the full list with comments. The important ones:
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | `admin@example.com` / hash of `admin` | or set `ADMIN_PASSWORD` (plain, hashed at startup) |
 | `COOKIE_SECURE` | `false` | set `true` behind HTTPS |
 | `LLM_MODE` | `anthropic` | `groq` = Groq free tier, `fake` = offline canned episodes |
-| `LLM_MODEL` | `claude-sonnet-5-5`, or `llama-3.3-70b-versatile` in groq mode | any model id the provider serves |
+| `LLM_MODEL` | `claude-sonnet-5-5`, or `openai/gpt-oss-120b` in groq mode | any model id the provider serves |
 | `GROQ_API_KEY`, `GROQ_MAX_TOKENS` | – / `8192` | groq mode only |
 | `LLM_EFFORT` | `medium` | `low`/`medium`/`high` … |
 | `LLM_FALLBACKS` | `true` | server-side fallback model if a request is declined by safety classifiers |
@@ -180,7 +180,7 @@ never stops the others or the app.
   Roughly $0.15 per episode on `claude-sonnet-5-5`; the real cost of every call is on
   `/admin/llm`.
 - `groq`: Groq's OpenAI-compatible API in JSON mode, free tier, open models
-  (default `llama-3.3-70b-versatile`; set `LLM_MODEL` to any model Groq lists). Costs are
+  (default `openai/gpt-oss-120b`; set `LLM_MODEL` to any model Groq lists). Costs are
   logged as $0. The free tier is rate-limited per minute and per day; on a 429 the
   backend waits for the `retry-after` Groq sends (up to 90 s) and tries again, so a night
   for several groups just takes longer. Expect weaker jokes and Hinglish than Claude, and

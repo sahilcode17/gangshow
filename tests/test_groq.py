@@ -38,12 +38,12 @@ def make(responses, seen):
 
 
 def ok(content, finish="stop"):
-    return (200, {"model": "llama-3.3-70b-versatile", "choices": [{"message": {"content": content}, "finish_reason": finish}],
+    return (200, {"model": "openai/gpt-oss-120b", "choices": [{"message": {"content": content}, "finish_reason": finish}],
                   "usage": {"prompt_tokens": 1200, "completion_tokens": 300}}, None)
 
 
 def test_groq_defaults(groq):
-    assert settings.llm_model == "llama-3.3-70b-versatile"
+    assert settings.llm_model == "openai/gpt-oss-120b"
     assert settings.llm_cost_input_per_mtok == 0 and settings.llm_cost_output_per_mtok == 0
 
 
@@ -56,7 +56,11 @@ def test_groq_request_and_logging(db, groq):
     assert str(req.url) == "https://api.groq.com/openai/v1/chat/completions"
     assert req.headers["authorization"] == "Bearer test-key"
     body = json.loads(req.content)
-    assert body["response_format"] == {"type": "json_object"}
+    rf = body["response_format"]
+    assert rf["type"] == "json_schema" and rf["json_schema"]["strict"] is True
+    sch = rf["json_schema"]["schema"]
+    assert sch["additionalProperties"] is False and set(sch["required"]) == {"passed", "violations"}
+    assert body["reasoning_effort"] == "medium"
     assert [m["role"] for m in body["messages"]] == ["system", "user"]
     call = db.query(LLMCall).one()
     assert (call.input_tokens, call.output_tokens, call.cost_usd, call.ok) == (1200, 300, 0.0, True)
@@ -95,3 +99,49 @@ def test_groq_needs_key(monkeypatch, groq):
     settings.reload()
     with pytest.raises(llm.LLMError):
         llm.GroqBackend()
+
+
+def test_groq_falls_back_to_json_mode_when_schema_rejected(db, groq):
+    seen = []
+    unsupported = (400, {"error": {"message": "response_format json_schema not supported", "code": "invalid_request"}}, None)
+    be = make([unsupported, ok(json.dumps(F.SAFE)), ok(json.dumps(F.SAFE))], seen)
+    assert llm.call_structured(db, "safety", "JSON", "x", SafetyOutput, backend=be).passed
+    assert [json.loads(r.content)["response_format"]["type"] for r in seen] == ["json_schema", "json_object"]
+    llm.call_structured(db, "safety", "JSON", "x", SafetyOutput, backend=be)  # remembered: straight to json_object
+    assert json.loads(seen[2].content)["response_format"]["type"] == "json_object"
+
+
+def test_strict_schema_shape():
+    from app.llm.schemas import WriterOutput
+
+    sch = llm.strict_json_schema(WriterOutput)
+    text = json.dumps(sch)
+    assert "$ref" not in text and '"default"' not in text
+
+    def keywords(node):  # every schema keyword used, skipping field names inside "properties"
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "properties":
+                    for sub in v.values():
+                        yield from keywords(sub)
+                else:
+                    yield k
+                    yield from keywords(v)
+        elif isinstance(node, list):
+            for x in node:
+                yield from keywords(x)
+
+    assert "title" not in set(keywords(sch))
+    panel = sch["properties"]["panels"]["items"]
+    assert panel["properties"]["bubbles"]["maxItems"] == 3
+    expr = panel["properties"]["characters"]["items"]["properties"]["expression"]
+    assert "smug" in json.dumps(expr)
+
+
+def test_strict_schema_keeps_every_field():
+    from app.llm.schemas import MemoryUpdateOutput, PlannerOutput, SafetyOutput, SinglePanelOutput, WriterOutput
+
+    for model in (PlannerOutput, WriterOutput, SinglePanelOutput, SafetyOutput, MemoryUpdateOutput):
+        sch = llm.strict_json_schema(model)
+        assert set(sch["properties"]) == set(model.model_fields), model.__name__
+    assert "title" in llm.strict_json_schema(PlannerOutput)["required"]

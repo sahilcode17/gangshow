@@ -70,6 +70,30 @@ class AnthropicBackend:
         )
 
 
+def strict_json_schema(model: type[BaseModel]) -> dict:
+    """Pydantic JSON schema -> the strict form OpenAI-style APIs accept: $refs inlined,
+    every property required, no extra properties, no titles/defaults."""
+    raw = model.model_json_schema()
+    defs = raw.pop("$defs", {})
+
+    def walk(node):
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return walk(defs[node["$ref"].split("/")[-1]])
+        out = {k: walk(v) for k, v in node.items() if k not in ("title", "default", "properties")}
+        if "properties" in node:  # field names are data here, not keywords: keep them all
+            out["properties"] = {name: walk(sub) for name, sub in node["properties"].items()}
+        if out.get("type") == "object" and "properties" in out:
+            out["required"] = list(out["properties"])
+            out["additionalProperties"] = False
+        return out
+
+    return walk(raw)
+
+
 class GroqBackend:
     """Groq's OpenAI-compatible chat completions API in JSON mode.
 
@@ -78,6 +102,8 @@ class GroqBackend:
 
     RATE_LIMIT_WAIT_S = 90
     RATE_LIMIT_TRIES = 4
+    wants_schema = True
+    retry_context_chars = 1500  # the free tier's per-minute token cap is small
 
     def __init__(self, http=None) -> None:
         import httpx
@@ -85,15 +111,36 @@ class GroqBackend:
         if not settings.groq_api_key:
             raise LLMError("GROQ_API_KEY is not set")
         self.http = http or httpx.Client(timeout=180)
+        self.schema_unsupported = False  # set if the model rejects strict schemas
 
-    def complete(self, step: str, system: str, user: str) -> LLMResult:
+    def complete(self, step: str, system: str, user: str, schema: type[BaseModel] | None = None) -> LLMResult:
         body = {
             "model": settings.llm_model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "response_format": {"type": "json_object"},
             "max_tokens": settings.groq_max_tokens,
             "temperature": 0.8,
         }
+        if settings.llm_model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = settings.groq_reasoning_effort
+        if schema is not None and not self.schema_unsupported:
+            # Strict structured output: enums, list lengths and required fields are enforced while generating.
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": step, "schema": strict_json_schema(schema), "strict": True}}
+            r = self._post(body)
+            if r.status_code != 400 or self._error_code(r) == "json_validate_failed":
+                return self._result(r)
+            self.schema_unsupported = True  # e.g. model without structured outputs: use plain JSON mode
+        body["response_format"] = {"type": "json_object"}
+        return self._result(self._post(body))
+
+    @staticmethod
+    def _error_code(r) -> str:
+        try:
+            return str(r.json().get("error", {}).get("code") or "")
+        except ValueError:
+            return ""
+
+    def _post(self, body: dict):
         headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
         for i in range(self.RATE_LIMIT_TRIES):
             r = self.http.post(f"{settings.groq_base_url}/chat/completions", json=body, headers=headers)
@@ -104,6 +151,9 @@ class GroqBackend:
             except ValueError:
                 wait = 20.0
             time.sleep(min(max(wait, 1.0), self.RATE_LIMIT_WAIT_S))
+        return r
+
+    def _result(self, r) -> LLMResult:
         if r.status_code >= 400:
             try:
                 err = r.json().get("error", {})
@@ -198,7 +248,10 @@ def call_structured(
         db.add(rec)
         text = ""
         try:
-            res = be.complete(step, system, prompt)
+            if getattr(be, "wants_schema", False):
+                res = be.complete(step, system, prompt, schema=schema)
+            else:
+                res = be.complete(step, system, prompt)
             text = res.text
             rec.model = res.model or settings.llm_model
             rec.input_tokens, rec.output_tokens = res.input_tokens, res.output_tokens
@@ -227,7 +280,7 @@ def call_structured(
             user
             + "\n\n<previous_attempt_problem>\nYour previous reply could not be used:\n"
             + last_err[:2000]
-            + ("\n\nYour previous reply was:\n" + text[:6000] if text else "")
+            + ("\n\nYour previous reply was:\n" + text[: getattr(be, "retry_context_chars", 6000)] if text else "")
             + "\n\nReply again with ONLY one corrected JSON object that follows the schema exactly.\n"
             "</previous_attempt_problem>"
         )
