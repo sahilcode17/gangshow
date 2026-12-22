@@ -19,7 +19,7 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: LLM_MODE
-        value: groq       # free tier; switch to "anthropic" (and add ANTHROPIC_API_KEY) once you have credits
+        value: groq       # free tier: OK for trying the app, unreliable for nightly episodes; use "anthropic" + ANTHROPIC_API_KEY for the pilot
       - key: GROQ_API_KEY
         sync: false
       - key: COOKIE_SECURE

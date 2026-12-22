@@ -179,13 +179,17 @@ never stops the others or the app.
 - `anthropic` (default): Claude via the Anthropic SDK. The prompts were written for it.
   Roughly $0.15 per episode on `claude-sonnet-5-5`; the real cost of every call is on
   `/admin/llm`.
-- `groq`: Groq's OpenAI-compatible API in JSON mode, free tier, open models
-  (default `openai/gpt-oss-120b`; set `LLM_MODEL` to any model Groq lists). Costs are
-  logged as $0. The free tier is rate-limited per minute and per day; on a 429 the
-  backend waits for the `retry-after` Groq sends (up to 90 s) and tries again, so a night
-  for several groups just takes longer. Expect weaker jokes and Hinglish than Claude, and
-  more JSON retries; the same validation, retries, keyword safety layer and admin review
-  apply. Groq has no server-side refusal fallback.
+- `groq`: Groq's OpenAI-compatible API, free tier, open models (default
+  `openai/gpt-oss-120b`; set `LLM_MODEL` to any model Groq lists). Each step's schema
+  is sent as a strict JSON schema (falling back to plain JSON mode if a model rejects
+  it), retry prompts are kept short, and on a 429 the backend waits for `retry-after`.
+  Costs are logged as $0. **Measured on the demo week (Dec 2026), it is not reliable
+  enough for the pilot:** the free tier caps a single request at 8,000 tokens per
+  minute, and the writer prompt passes that once the story memory has a few days in it,
+  so only 2 of 7 episodes generated on `gpt-oss-120b` (also limited to 100 requests a
+  day). `qwen/qwen3.8-27b` fits the cap but broke the format rules more often. The
+  episodes that did come out were coherent but much less funny than the prompts aim
+  for. Fine for trying the app; use `anthropic` for the pilot.
 - `fake`: canned offline episodes, for development and tests.
 
 ### Tuning the comedy
@@ -227,7 +231,7 @@ member's personal link (regenerate if it leaks), the memory and its history.
 ## Tests
 
 ```bash
-make test                     # 50 tests, no network
+make test                     # 53 tests, no network
 ANTHROPIC_API_KEY=... make test-live
 ```
 
