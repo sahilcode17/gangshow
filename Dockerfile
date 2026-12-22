@@ -11,5 +11,6 @@ RUN mkdir -p /app/uploads && useradd --create-home gangshow && chown -R gangshow
 USER gangshow
 
 EXPOSE 8000
+# SEED_DEMO=true creates the demo group on start (idempotent).
 # One worker on purpose: the scheduler and rate limiter live in-process.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "alembic upgrade head && if [ \"$SEED_DEMO\" = true ]; then python -m scripts.seed; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

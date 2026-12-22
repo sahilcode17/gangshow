@@ -1,0 +1,41 @@
+# Render Blueprint: one web service (Docker) + one Postgres database.
+# New > Blueprint in the Render dashboard, pick this repo, fill in the secrets it asks for.
+services:
+  - type: web
+    name: gangshow
+    runtime: docker
+    plan: free            # free sleeps when idle, so the 01:00 / 08:00 jobs won't fire; use "starter" for the real pilot
+    region: singapore     # closest to India
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gangshow-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: LLM_MODE
+        value: anthropic
+      - key: LLM_MODEL
+        value: claude-sonnet-5-5
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SEED_DEMO
+        value: "true"
+      - key: DEV_ALWAYS_OPEN
+        value: "true"     # answer box open all day while testing; set false for the pilot
+      - key: UPLOAD_DIR
+        value: /app/uploads
+
+databases:
+  - name: gangshow-db
+    plan: free
+    region: singapore
+    databaseName: gangshow
+    user: gangshow

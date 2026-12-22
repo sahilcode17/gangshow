@@ -35,15 +35,27 @@ class Settings:
 
     def reload(self) -> None:
         e = os.environ.get
-        self.database_url: str = e("DATABASE_URL", "sqlite:///./gangshow.db")
+        url = e("DATABASE_URL", "sqlite:///./gangshow.db")
+        # Hosts like Render/Heroku hand out postgres:// URLs; SQLAlchemy wants a dialect name.
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                url = "postgresql+psycopg2://" + url[len(prefix):]
+        self.database_url: str = url
         self.secret_key: str = e("SECRET_KEY", "dev-secret-change-me")
-        self.base_url: str = e("BASE_URL", "http://localhost:8000").rstrip("/")
+        self.base_url: str = (e("BASE_URL") or e("RENDER_EXTERNAL_URL") or "http://localhost:8000").rstrip("/")
         self.admin_email: str = e("ADMIN_EMAIL", "admin@example.com").lower()
         # bcrypt hash. Default is the hash of "admin" (dev only!).
         self.admin_password_hash: str = e(
             "ADMIN_PASSWORD_HASH",
             "$2b$12$Ce4nhQify9vkWJoJPh1oQOn3R5BehoS4T2bpm6jLH2n4gYEKgdsiu",
         )
+        # Alternative for hosts where generating a bcrypt hash is awkward: a plain password
+        # in a secret env var, hashed once at startup.
+        plain = e("ADMIN_PASSWORD")
+        if plain:
+            import bcrypt
+
+            self.admin_password_hash = bcrypt.hashpw(plain.encode(), bcrypt.gensalt()).decode()
         self.cookie_secure: bool = _bool("COOKIE_SECURE", False)
 
         # LLM

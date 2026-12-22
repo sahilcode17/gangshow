@@ -75,9 +75,38 @@ twice). Photos go to the `uploads` volume; Postgres data to `pgdata`. Put it beh
 HTTPS reverse proxy (Caddy, nginx, Cloudflare Tunnel) and set `BASE_URL` to the public
 URL so invite links and WhatsApp messages are right.
 
-### Railway / Render / Fly
+### Render (one click, for testing)
 
-1. Create a Postgres database and set `DATABASE_URL` (a `postgres://` URL is accepted).
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sahilcode17/gangshow)
+
+The button (or **New > Blueprint** in the Render dashboard, pointing at this repo) reads
+`render.yaml` and creates a Docker web service plus a Postgres database in Singapore.
+Render asks for three values:
+
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your admin login (the plain password is hashed
+  at startup; no need for `make hash`).
+- `ANTHROPIC_API_KEY`: for real episodes. Leave it empty and set `LLM_MODE=fake` to try
+  the app without spending anything.
+
+`SECRET_KEY` is generated for you, and links use Render's public URL automatically.
+`SEED_DEMO=true` creates the demo group on first start; its member links are on the
+admin group page. To make the demo episodes, open that page, pick each answer date
+under **Generate now**, then approve the drafts in **Review**.
+
+The free plan is for trying it out, not for the pilot:
+
+- a free web service sleeps when nobody visits it, so the 16:55 / 01:00 / 08:00 jobs
+  won't run. Use "Generate now" by hand, or switch the service to a paid plan.
+- there's no persistent disk on free, so uploaded photos vanish on each redeploy or
+  restart. For the pilot, use a paid plan with a disk at `/app/uploads`, or S3.
+- free Postgres databases expire after a while (about 30 days).
+
+For the real pilot set `DEV_ALWAYS_OPEN=false` (it's `true` in `render.yaml` so you can
+answer at any hour while testing) and remove `SEED_DEMO`.
+
+### Railway / Fly / any Docker host
+
+1. Create a Postgres database and set `DATABASE_URL` (`postgres://` and `postgresql://` URLs are both accepted).
 2. Deploy from the Dockerfile. Set the env vars from `.env.example`. `PORT` is honoured.
 3. Run exactly one instance. Attach a persistent disk at `/app/uploads`, or set
    `STORAGE_BACKEND=s3` with the `S3_*` vars (any S3-compatible store: AWS, R2, B2).
@@ -91,8 +120,8 @@ the full list with comments. The important ones:
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./gangshow.db` | Postgres in prod |
 | `SECRET_KEY` | dev value | signs cookies; app logs a warning while it's the default |
-| `BASE_URL` | `http://localhost:8000` | used in links |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | `admin@example.com` / hash of `admin` | |
+| `BASE_URL` | `RENDER_EXTERNAL_URL`, else `http://localhost:8000` | used in links |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | `admin@example.com` / hash of `admin` | or set `ADMIN_PASSWORD` (plain, hashed at startup) |
 | `COOKIE_SECURE` | `false` | set `true` behind HTTPS |
 | `LLM_MODE` | `anthropic` | `fake` = offline canned episodes |
 | `LLM_MODEL` | `claude-sonnet-5-5` | any Messages API model id |
@@ -182,7 +211,7 @@ member's personal link (regenerate if it leaks), the memory and its history.
 ## Tests
 
 ```bash
-make test                     # 43 tests, no network
+make test                     # 44 tests, no network
 ANTHROPIC_API_KEY=... make test-live
 ```
 
