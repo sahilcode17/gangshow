@@ -81,12 +81,13 @@ URL so invite links and WhatsApp messages are right.
 
 The button (or **New > Blueprint** in the Render dashboard, pointing at this repo) reads
 `render.yaml` and creates a Docker web service plus a Postgres database in Singapore.
-Render asks for three values:
+Render asks for these values:
 
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your admin login (the plain password is hashed
   at startup; no need for `make hash`).
-- `ANTHROPIC_API_KEY`: for real episodes. Leave it empty and set `LLM_MODE=fake` to try
-  the app without spending anything.
+- `GROQ_API_KEY`: the Blueprint starts in Groq mode (free tier, see below). Get a key at
+  console.groq.com. To use Claude instead, set `LLM_MODE=anthropic` and add
+  `ANTHROPIC_API_KEY`; to try the app with canned episodes, set `LLM_MODE=fake`.
 
 `SECRET_KEY` is generated for you, and links use Render's public URL automatically.
 `SEED_DEMO=true` creates the demo group on first start; its member links are on the
@@ -123,8 +124,9 @@ the full list with comments. The important ones:
 | `BASE_URL` | `RENDER_EXTERNAL_URL`, else `http://localhost:8000` | used in links |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | `admin@example.com` / hash of `admin` | or set `ADMIN_PASSWORD` (plain, hashed at startup) |
 | `COOKIE_SECURE` | `false` | set `true` behind HTTPS |
-| `LLM_MODE` | `anthropic` | `fake` = offline canned episodes |
-| `LLM_MODEL` | `claude-sonnet-5-5` | any Messages API model id |
+| `LLM_MODE` | `anthropic` | `groq` = Groq free tier, `fake` = offline canned episodes |
+| `LLM_MODEL` | `claude-sonnet-5-5`, or `llama-3.3-70b-versatile` in groq mode | any model id the provider serves |
+| `GROQ_API_KEY`, `GROQ_MAX_TOKENS` | – / `8192` | groq mode only |
 | `LLM_EFFORT` | `medium` | `low`/`medium`/`high` … |
 | `LLM_FALLBACKS` | `true` | server-side fallback model if a request is declined by safety classifiers |
 | `LLM_COST_INPUT_PER_MTOK` / `_OUTPUT_` | `2.0` / `10.0` | USD per million tokens, for cost tracking |
@@ -172,6 +174,20 @@ admin gets an alert. Each attempt is logged with tokens, cost, duration, prompt 
 response (`/admin/llm`). The nightly job catches everything per group, so one bad group
 never stops the others or the app.
 
+### LLM providers
+
+- `anthropic` (default): Claude via the Anthropic SDK. The prompts were written for it.
+  Roughly $0.15 per episode on `claude-sonnet-5-5`; the real cost of every call is on
+  `/admin/llm`.
+- `groq`: Groq's OpenAI-compatible API in JSON mode, free tier, open models
+  (default `llama-3.3-70b-versatile`; set `LLM_MODEL` to any model Groq lists). Costs are
+  logged as $0. The free tier is rate-limited per minute and per day; on a 429 the
+  backend waits for the `retry-after` Groq sends (up to 90 s) and tries again, so a night
+  for several groups just takes longer. Expect weaker jokes and Hinglish than Claude, and
+  more JSON retries; the same validation, retries, keyword safety layer and admin review
+  apply. Groq has no server-side refusal fallback.
+- `fake`: canned offline episodes, for development and tests.
+
 ### Tuning the comedy
 
 Everything the model sees is in `app/prompts/`: `_show_bible.md` (voice and hard rules,
@@ -211,7 +227,7 @@ member's personal link (regenerate if it leaks), the memory and its history.
 ## Tests
 
 ```bash
-make test                     # 44 tests, no network
+make test                     # 50 tests, no network
 ANTHROPIC_API_KEY=... make test-live
 ```
 
@@ -309,12 +325,13 @@ Where the spec was silent I picked the simplest reasonable option:
 
 ## Not verified here
 
-This build was tested with the fake LLM backend and with mocked responses; the live
-Anthropic path (`LLM_MODE=anthropic`) has not been run against the real API yet, so
+This build was tested with the fake LLM backend and with mocked responses; neither the
+live Anthropic path nor the live Groq path has been run against the real API yet, so
 "the demo produces at least 3 funny episodes" still needs checking with a key:
 
 ```bash
 ANTHROPIC_API_KEY=... make demo
+LLM_MODE=groq GROQ_API_KEY=... make demo
 ```
 
 Then read the 7 episodes in the member view and tune `app/prompts/` as needed.

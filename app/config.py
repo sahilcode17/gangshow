@@ -59,13 +59,18 @@ class Settings:
         self.cookie_secure: bool = _bool("COOKIE_SECURE", False)
 
         # LLM
-        self.llm_mode: str = e("LLM_MODE", "anthropic")  # anthropic | fake
-        self.llm_model: str = e("LLM_MODEL", "claude-sonnet-5-5")
+        self.llm_mode: str = e("LLM_MODE", "anthropic")  # anthropic | groq | fake
+        groq = self.llm_mode == "groq"
+        self.llm_model: str = e("LLM_MODEL") or ("llama-3.3-70b-versatile" if groq else "claude-sonnet-5-5")
         self.llm_effort: str = e("LLM_EFFORT", "medium")
         self.llm_max_tokens: int = int(e("LLM_MAX_TOKENS", "16000"))
         self.llm_fallbacks: bool = _bool("LLM_FALLBACKS", True)
-        self.llm_cost_input_per_mtok: float = _float("LLM_COST_INPUT_PER_MTOK", 2.0)
-        self.llm_cost_output_per_mtok: float = _float("LLM_COST_OUTPUT_PER_MTOK", 10.0)
+        self.llm_cost_input_per_mtok: float = _float("LLM_COST_INPUT_PER_MTOK", 0.0 if groq else 2.0)
+        self.llm_cost_output_per_mtok: float = _float("LLM_COST_OUTPUT_PER_MTOK", 0.0 if groq else 10.0)
+        # Groq (OpenAI-compatible API). Free tier = $0 cost but rate-limited.
+        self.groq_api_key: str = e("GROQ_API_KEY", "")
+        self.groq_base_url: str = e("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+        self.groq_max_tokens: int = int(e("GROQ_MAX_TOKENS", "8192"))
 
         # Storage
         self.storage_backend: str = e("STORAGE_BACKEND", "local")  # local | s3

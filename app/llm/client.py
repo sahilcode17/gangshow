@@ -70,6 +70,62 @@ class AnthropicBackend:
         )
 
 
+class GroqBackend:
+    """Groq's OpenAI-compatible chat completions API in JSON mode.
+
+    The free tier is rate-limited per minute and per day; on HTTP 429 we wait for the
+    retry-after the API gives (up to RATE_LIMIT_WAIT_S) and try again."""
+
+    RATE_LIMIT_WAIT_S = 90
+    RATE_LIMIT_TRIES = 4
+
+    def __init__(self, http=None) -> None:
+        import httpx
+
+        if not settings.groq_api_key:
+            raise LLMError("GROQ_API_KEY is not set")
+        self.http = http or httpx.Client(timeout=180)
+
+    def complete(self, step: str, system: str, user: str) -> LLMResult:
+        body = {
+            "model": settings.llm_model,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "response_format": {"type": "json_object"},
+            "max_tokens": settings.groq_max_tokens,
+            "temperature": 0.8,
+        }
+        headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
+        for i in range(self.RATE_LIMIT_TRIES):
+            r = self.http.post(f"{settings.groq_base_url}/chat/completions", json=body, headers=headers)
+            if r.status_code != 429 or i == self.RATE_LIMIT_TRIES - 1:
+                break
+            try:
+                wait = float(r.headers.get("retry-after", "20"))
+            except ValueError:
+                wait = 20.0
+            time.sleep(min(max(wait, 1.0), self.RATE_LIMIT_WAIT_S))
+        if r.status_code >= 400:
+            try:
+                err = r.json().get("error", {})
+                msg = err.get("message") or r.text
+                if err.get("failed_generation"):  # JSON mode rejected the output; show it for the retry
+                    msg += "\nOutput was: " + str(err["failed_generation"])[:3000]
+            except ValueError:
+                msg = r.text
+            raise LLMError(f"Groq HTTP {r.status_code}: {msg[:4000]}")
+        data = r.json()
+        choice = data["choices"][0]
+        usage = data.get("usage") or {}
+        stop = {"length": "max_tokens"}.get(choice.get("finish_reason"), "end_turn")
+        return LLMResult(
+            choice["message"].get("content") or "",
+            int(usage.get("prompt_tokens") or 0),
+            int(usage.get("completion_tokens") or 0),
+            data.get("model") or settings.llm_model,
+            stop,
+        )
+
+
 _backend: Backend | None = None
 
 
@@ -80,6 +136,8 @@ def get_backend() -> Backend:
             from .fake import FakeBackend
 
             _backend = FakeBackend()
+        elif settings.llm_mode == "groq":
+            _backend = GroqBackend()
         else:
             _backend = AnthropicBackend()
     return _backend
